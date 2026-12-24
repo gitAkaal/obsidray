@@ -70,6 +70,11 @@ def test_prowler_unknown_provider_is_reported_once():
     assert warnings == ["Prowler provider 'nimbus' is not supported; checks skipped"]
 
 
+def test_prowler_kubernetes_record_has_no_cloud_block():
+    _, [finding], warnings = parse([ocsf(cloud=None, unmapped=None)])
+    assert (finding.platform, warnings) == ("kubernetes", [])
+
+
 def test_prowler_native():
     name, [finding], _ = parse(
         [
@@ -243,6 +248,33 @@ def test_scuba():
         ("m365", "manual", "high"),
     ]
     assert findings[0].title == "Legacy login SHALL be blocked"
+
+
+@pytest.mark.parametrize(
+    ("requirement", "area"),
+    [
+        ("A DMARC policy SHALL be published", "network"),
+        ("Account self-recovery SHALL be disabled", "identity"),
+        ("Device code authentication SHOULD be blocked", "identity"),
+        ("Sharing SHALL be limited to existing guests", "data"),
+        ("Disaster recovery SHALL be tested", "incident_response"),
+    ],
+)
+def test_scuba_area_comes_from_the_requirement(requirement, area):
+    control = scuba_control("MS.X.1.1v1", "Fail") | {"Requirement": requirement}
+    _, [finding], _ = parse({"MetaData": {}, "Results": {"X": [{"Controls": [control]}]}})
+    assert finding.area == area
+
+
+def test_scuba_warning_that_mentions_a_licence_stays_a_failure():
+    details = "The Teams location requires DLP for Teams included in E5 licenses."
+    controls = [scuba_control("MS.SECURITYSUITE.3.2v1", "Warning", details=details)]
+    controls[0]["Requirement"] = (
+        "The &quot;Teams&quot; location SHOULD be on. <div class='badges'>Log-Based</div>"
+    )
+    _, [finding], _ = parse({"MetaData": {}, "Results": {"SS": [{"Controls": controls}]}})
+    assert finding.status == "fail"
+    assert finding.title == 'The "Teams" location SHOULD be on.'
 
 
 def scoutsuite(provider="aws"):

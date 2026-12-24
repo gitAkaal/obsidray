@@ -12,3 +12,4 @@ First version.
 - Shows readiness for ISO 27001, SOC 2, CERT-In, DPDP and RBI.
 - Writes an offline HTML report, JSON and CSV.
 - Skips records it cannot read and lists them in the report, instead of stopping.
+- Totals checked against public sample files of Prowler (OCSF), Maester, ScubaGear and ScubaGoggles.

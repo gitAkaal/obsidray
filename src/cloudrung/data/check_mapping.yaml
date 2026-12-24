@@ -16,7 +16,7 @@ areas:
     effort_hours: 4
   network:
     label: Network exposure
-    summary: What is reachable from the internet, and how traffic is separated.
+    summary: What is reachable from the internet, how traffic is separated, and email filtering.
     refs: [NIST CSF 2.0 PR.IR, CISA ZTMM Networks]
     effort_hours: 4
   logging:
@@ -79,15 +79,18 @@ keyword_areas:
   - area: logging
     words: [log, logging, audit, trail, monitoring, alert, alarm, threat detection, retention]
   - area: incident_response
-    words: [backup, recovery, restore, snapshot, incident, replication]
+    words: [backup, disaster recovery, recovery point, point in time recovery, restore, snapshot,
+      incident, replication]
   - area: containers
     words: [container, pod, image, kubernetes, kubelet, cluster, namespace, privileged container]
   - area: identity
     words: [mfa, password, iam, role, user, admin, privilege, access key, credential, sign in,
-      login, legacy authentication, conditional access, identity, permission, service account]
+      login, authentication, conditional access, identity, permission, service account,
+      guest invite, consent, managed device, self recovery]
   - area: network
     words: [network, firewall, security group, ingress, egress, port, vpc, subnet, ssh, rdp, tls,
-      load balancer, public ip]
+      load balancer, public ip, spf, dkim, dmarc, spam, phishing, phish, malware, safe link,
+      safe attachment, attachment, impersonation]
   - area: data
     words: [encryption, encrypted, bucket, storage, database, kms, key rotation, sharing, dlp,
       data loss]

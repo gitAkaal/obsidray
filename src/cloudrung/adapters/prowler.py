@@ -79,7 +79,9 @@ def _read_ocsf(record: dict[str, Any]) -> tuple[str, dict[str, Any], str, str]:
         fields["exposure"] = Exposure.INTERNET
     context = [account.get("name"), resource.get("namespace"), *(resource.get("labels") or [])]
     service = clean((resource.get("group") or {}).get("name"))
-    provider = clean(cloud.get("provider") or unmapped.get("provider"))
+    # Prowler writes no `cloud` block for Kubernetes.
+    missing = "" if cloud else "kubernetes"
+    provider = clean(cloud.get("provider") or unmapped.get("provider") or missing)
     return provider, fields, service, " ".join(map(clean, context))
 
 

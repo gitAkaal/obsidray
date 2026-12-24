@@ -3,6 +3,7 @@
 Checks the tenant has no licence for become `not_applicable_license`, never `fail`.
 """
 
+import html
 import re
 from collections.abc import Iterator
 from typing import Any
@@ -11,11 +12,12 @@ from cloudrung.adapters.base import Intake, clean, severity_of
 from cloudrung.models import Finding, Platform, Severity, Status
 
 LICENSE_CODE = "NotLicensed"
-LICENSE_TEXT = re.compile(
+LICENSE_MISSING = re.compile(
     r"(?:not|n't)\s+(?:\w+\s+){0,2}licen[sc]ed|no\s+licen[sc]e"
-    r"|does\s+not\s+have\s+[^.]{0,80}licen[sc]e|requires?\s+[^.]{0,80}licen[sc]e",
+    r"|does\s+not\s+have\s+[^.]{0,80}licen[sc]e",
     re.IGNORECASE,
 )
+LICENSE_NEEDED = re.compile(r"requires?\s+[^.]{0,80}licen[sc]e", re.IGNORECASE)
 SCUBA_STATUSES = {"pass": Status.PASS, "fail": Status.FAIL, "warning": Status.FAIL}
 
 
@@ -65,7 +67,10 @@ def _maester_status(result: str, skip_code: str, reason: str) -> Status:
         return Status.PASS
     if result == "Failed":
         return Status.FAIL
-    unlicensed = skip_code.startswith(LICENSE_CODE) if skip_code else LICENSE_TEXT.search(reason)
+    if skip_code:
+        unlicensed = skip_code.startswith(LICENSE_CODE)
+    else:
+        unlicensed = LICENSE_MISSING.search(reason) or LICENSE_NEEDED.search(reason)
     return Status.NOT_APPLICABLE_LICENSE if unlicensed else Status.MANUAL
 
 
@@ -95,7 +100,7 @@ def _scuba_fields(control: dict[str, Any], tenant: str) -> dict[str, Any]:
         "account": tenant,
         "resource_id": tenant,
         "check_id": control_id,
-        "title": _plain(control["Requirement"]),
+        "title": _plain(control["Requirement"].split("<div")[0]),
         "description": detail,
         "severity": Severity.HIGH if mandatory else Severity.MEDIUM,
         "status": _scuba_status(clean(control["Result"]).lower(), detail),
@@ -104,12 +109,14 @@ def _scuba_fields(control: dict[str, Any], tenant: str) -> dict[str, Any]:
 
 
 def _scuba_status(result: str, detail: str) -> Status:
+    """A note that a feature needs a licence does not excuse a failure; a missing one does."""
     status = SCUBA_STATUSES.get(result, Status.MANUAL)
-    if status is not Status.PASS and LICENSE_TEXT.search(detail):
+    if status is not Status.PASS and LICENSE_MISSING.search(detail):
         return Status.NOT_APPLICABLE_LICENSE
     return status
 
 
 def _plain(value: Any) -> str:
-    """ScubaGear puts HTML tags in its text fields."""
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", clean(value))).strip()
+    """The Scuba tools put HTML tags and entities in their text fields."""
+    text = html.unescape(re.sub(r"<[^>]+>", " ", clean(value)))
+    return re.sub(r"\s+", " ", text).strip()

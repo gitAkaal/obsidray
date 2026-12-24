@@ -20,14 +20,16 @@ apply to us?
 > Technical readiness guidance only — not legal advice, audit certification, or a substitute
 > for a qualified assessor.
 
-![A cloudrung report on made-up data: overall maturity 2.7 of 5, with a score for each area](docs/report.jpg)
+![A cloudrung report on made-up data: overall maturity 2.6 of 5, with a score for each area](docs/report.png)
 
 **Who it is for:** the person who runs the scanners in a small or mid-size team and has to
 decide what gets fixed next, or explain progress to a manager or auditor.
 
-**Early version:** so far it is tested with made-up files in each scanner's format, not with
-real exports. Compare the totals in your first report with your scanner's own, and
-report any difference as an issue.
+**Early version:** totals were checked against the public sample files of Prowler (OCSF), Maester,
+ScubaGear and ScubaGoggles. The Prowler samples are tiny (5 or 6 checks each) and carry no ISO 27001
+or SOC 2 tags. Trivy, ScoutSuite and older Prowler output are tested only with made-up files.
+Compare the totals in your first report with your scanner's own, and report any difference as an
+issue. Records that repeat the same check on the same resource count once.
 
 ## Quick start
 
@@ -202,7 +204,7 @@ Please read these limits before you rely on a pack:
 ## Roadmap
 
 - More regions, such as EU NIS2 and US HIPAA
-- Check every scanner format against real exports
+- Check Trivy, ScoutSuite and older Prowler output against real exports
 - Compare two reports to show progress
 - Publish on PyPI
 
