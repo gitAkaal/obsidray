@@ -1,5 +1,6 @@
 """Checkov JSON: infrastructure code, container files, pipelines and secrets."""
 
+import hashlib
 from collections.abc import Iterator
 from typing import Any
 
@@ -51,12 +52,15 @@ def _finding(check: dict[str, Any], kind: str, status: Status, intake: Intake) -
     if not check.get("severity"):
         intake.warn("Checkov gave no severity for some checks, so they count as medium.")
     path = clean(check["file_path"])
+    # Keeps equal paths in different repositories apart. Hashed, as a folder can name a person.
+    root = clean(check.get("file_abs_path")).replace("\\", "/").removesuffix(path)
     lines = "-".join(str(line) for line in check.get("file_line_range") or [])
     skipped = "Skipped in Checkov. " if status is Status.MANUAL else ""
     guideline = clean(check.get("guideline"))
     fields = {
         "source": "checkov",
         "platform": Platform.IAC,
+        "account": hashlib.sha256(root.encode()).hexdigest()[:16] if root else "",
         "area": Area.CONTAINERS if kind in CONTAINER_TYPES else None,
         "resource_id": f"{path}:{check['resource']}",
         "check_id": check["check_id"],

@@ -16,6 +16,8 @@ PLATFORMS = {
 }
 SEVERITIES = {"danger": Severity.HIGH, "warning": Severity.MEDIUM}
 REGION = re.compile(r"\bregions\.([a-z0-9-]+)")
+# Each checked resource becomes a finding, so a corrupt total could use up all memory.
+MAX_CHECKED = 1_000_000
 
 
 class ScoutSuiteAdapter:
@@ -51,6 +53,9 @@ class ScoutSuiteAdapter:
 
 def _rule_results(rule: dict[str, Any]) -> Iterator[dict[str, Any]]:
     """One failure per flagged item, plus the unnamed resources that were checked and passed."""
+    checked, flagged = rule.get("checked_items") or 0, rule.get("flagged_items") or 0
+    if checked > MAX_CHECKED:
+        raise ValueError(f"checked_items is too large (over {MAX_CHECKED:,})")
     shared = {
         "title": rule["description"],
         "severity": SEVERITIES.get(clean(rule.get("level")), Severity.MEDIUM),
@@ -65,7 +70,6 @@ def _rule_results(rule: dict[str, Any]) -> Iterator[dict[str, Any]]:
             "region": region.group(1) if region else "",
             "description": clean(rule.get("rationale")),
         }
-    checked, flagged = rule.get("checked_items") or 0, rule.get("flagged_items") or 0
     for number in range(flagged + 1, checked + 1):
         yield {
             **shared,
