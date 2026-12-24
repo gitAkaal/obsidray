@@ -1,0 +1,89 @@
+# Requirement numbers only, with our own short descriptions. No text from the standard is
+# reproduced. The numbers were checked against Microsoft's and AWS's public mappings, not against
+# the standard's own PDF, so requirements 3, 4 and 12 carry the AWS numbers and no more.
+id: pci_dss
+name: PCI DSS reference
+region: Global
+version: "PCI DSS v4.0.1 (requirement numbers only)"
+reviewed: "2026-12-24"
+summary: Technical checks that produce useful evidence for selected PCI DSS requirements, and 12 months of audit logs.
+sources:
+  - {title: PCI SSC document library, url: "https://www.pcisecuritystandards.org/document_library/"}
+  - {title: Microsoft Entra guidance for PCI DSS requirement 10, url: "https://learn.microsoft.com/en-us/entra/standards/pci-requirement-10"}
+  - {title: AWS Security Hub controls with PCI DSS mappings, url: "https://docs.aws.amazon.com/securityhub/latest/userguide/iam-controls.html"}
+retention:
+  - days: 365
+    applies_to: Audit log history (12 months), with the latest three months ready to use at once
+    basis: rule
+    source_ref: Requirement 10.5.1
+controls:
+  - id: network
+    title: Network controls
+    summary: Traffic into the card data environment is limited to what is needed. Requirement 1.
+    areas: [network]
+    keywords: [ingress, public, internet, firewall, security group, security list, nsg, waf, ssh, rdp, port]
+    tags: ["PCI DSS v4.0.1/1.2.7", "PCI DSS v4.0.1/1.3.1", "PCI DSS v4.0.1/1.4.4"]
+  - id: secure-settings
+    title: Safe settings
+    summary: Systems use hardened settings and no vendor default accounts. Requirement 2.
+    areas: [devsecops_iac, containers]
+    keywords: [baseline, default, configuration, hardening, privileged, root]
+    tags: ["PCI DSS v4.0.1/2.2.2", "PCI DSS v4.0.1/2.2.6"]
+    questions: [iac_only_change]
+  - id: stored-data
+    title: Stored data protected
+    summary: Stored data is encrypted and keys are managed. Requirement 3.
+    areas: [data, devsecops_iac]
+    keywords: [encrypt, encrypted, encryption, kms, cmk]
+    tags: ["PCI DSS v4.0.1/3.5.1", "PCI DSS v4.0.1/3.7.4"]
+  - id: data-in-transit
+    title: Data protected on the move
+    summary: Connections are encrypted. Requirement 4.
+    areas: [network, data]
+    keywords: [tls, ssl, https, transit]
+    tags: ["PCI DSS v4.0.1/4.2.1"]
+  - id: vulnerabilities
+    title: Weaknesses found and fixed
+    summary: Weaknesses are ranked, scanned for and patched. Requirements 6 and 11.3.
+    areas: [containers, devsecops_iac]
+    keywords: [cve, vulnerability, vulnerabilities, vulnerable, patch, scan, scanning, outdated, version]
+    tags: ["PCI DSS v4.0.1/6.2.4", "PCI DSS v4.0.1/6.3.1", "PCI DSS v4.0.1/6.3.3", "PCI DSS v4.0.1/11.3.1"]
+    questions: [image_patching]
+  - id: access
+    title: Access by job need
+    summary: Roles give only the access a job needs and are reviewed at least every six months. Requirement 7.
+    areas: [identity, containers]
+    keywords: [admin, administrator, privilege, privileged, wildcard, role, owner]
+    questions: [access_review]
+  - id: accounts
+    title: Accounts and passwords
+    summary: Passwords are strong and unused accounts are closed. Requirement 8.
+    areas: [identity]
+    keywords: [password, unused, inactive, stale, access key, rotation, rotated]
+    tags: ["PCI DSS v4.0.1/8.2.6", "PCI DSS v4.0.1/8.3.6", "PCI DSS v4.0.1/8.3.7", "PCI DSS v4.0.1/8.3.9", "PCI DSS v4.0.1/8.3.10.1", "PCI DSS v4.0.1/8.6.3"]
+    questions: [secret_rotation]
+  - id: mfa
+    title: Multi-factor sign-in
+    summary: Every access into the card data environment needs MFA. Requirement 8.4.
+    areas: [identity]
+    keywords: [mfa, multi factor, 2sv, 2 step, phishing resistant, legacy authentication]
+    tags: ["PCI DSS v4.0.1/8.4.2"]
+    questions: [mfa_universal]
+  - id: logs
+    title: Audit logs on, protected and kept
+    summary: Activity is logged, logs cannot be changed, and 12 months are kept. Requirement 10.
+    areas: [logging]
+    keywords: [log, logging, audit, trail, cloudtrail, actiontrail, retention]
+    tags: ["PCI DSS v4.0.1/10.2.1", "PCI DSS v4.0.1/10.3.2", "PCI DSS v4.0.1/10.4.2", "PCI DSS v4.0.1/10.5.1"]
+    questions: [log_central, log_retention_region]
+  - id: time-sync
+    title: Time sync
+    summary: Clocks agree, so that logs from different systems can be compared. Requirement 10.6.
+    questions: [ntp_sync]
+  - id: detection
+    title: Intrusions and changes noticed
+    summary: Attacks and unexpected changes raise alerts, and someone responds. Requirements 11.5 and 12.10.
+    areas: [logging, incident_response]
+    keywords: [alert, alarm, detector, guardduty, threat, monitoring, defender]
+    tags: ["PCI DSS v4.0.1/11.5.1", "PCI DSS v4.0.1/11.5.2", "PCI DSS v4.0.1/12.10.3"]
+    questions: [ir_playbook, alert_triage]

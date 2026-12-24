@@ -119,7 +119,7 @@ def test_trivy_image():
     }
     assert len({f.id for f in findings}) == 2
     assert [f.severity for f in findings] == ["high", "info"]
-    assert findings[0].remediation == "Upgrade openssl to 3.1 or later and rebuild."
+    assert findings[0].remediation == "Upgrade openssl to 3.1 or later, then redeploy what uses it."
     assert "No fixed version" in findings[1].remediation
 
 

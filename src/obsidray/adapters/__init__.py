@@ -3,10 +3,12 @@
 from typing import Any
 
 from obsidray.adapters.base import Adapter
+from obsidray.adapters.checkov import CheckovAdapter
 from obsidray.adapters.generic import GenericAdapter
 from obsidray.adapters.maester import MaesterAdapter
 from obsidray.adapters.prowler import ProwlerAdapter
 from obsidray.adapters.scoutsuite import ScoutSuiteAdapter
+from obsidray.adapters.securityhub import SecurityHubAdapter
 from obsidray.adapters.trivy import TrivyAdapter
 
 ADAPTERS: dict[str, Adapter] = {
@@ -16,6 +18,8 @@ ADAPTERS: dict[str, Adapter] = {
         TrivyAdapter(),
         MaesterAdapter(),
         ScoutSuiteAdapter(),
+        CheckovAdapter(),
+        SecurityHubAdapter(),
         GenericAdapter(),
     )
 }

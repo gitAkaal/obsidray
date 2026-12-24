@@ -13,6 +13,9 @@ SEVERITY_NAMES = {
     "informational": Severity.INFO,
     "unknown": Severity.INFO,
 }
+LEAKED_VALUE_REMEDY = (
+    "Revoke and rotate the secret, remove it from history, and load it from a secret manager."
+)
 MALFORMED = (KeyError, TypeError, AttributeError, ValueError, IndexError)
 
 
@@ -81,3 +84,15 @@ def clean(value: Any) -> str:
 def severity_of(value: Any) -> Severity:
     """Map a scanner's severity word; missing or unusual words count as medium."""
     return SEVERITY_NAMES.get(clean(value).lower(), Severity.MEDIUM)
+
+
+def vulnerable_package(source: str, package: str, fixed: str, description: str) -> dict[str, Any]:
+    """Fields of a vulnerability, grouped by package because upgrading the package is the fix."""
+    return {
+        "check_id": f"{source}-vuln-{package}",
+        "title": f"Vulnerable package: {package}",
+        "description": description.strip(),
+        "remediation": f"Upgrade {package} to {fixed} or later, then redeploy what uses it."
+        if fixed
+        else f"No fixed version of {package} yet. Remove it or limit access to it.",
+    }

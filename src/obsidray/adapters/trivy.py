@@ -4,7 +4,13 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any
 
-from obsidray.adapters.base import Intake, clean, severity_of
+from obsidray.adapters.base import (
+    LEAKED_VALUE_REMEDY,
+    Intake,
+    clean,
+    severity_of,
+    vulnerable_package,
+)
 from obsidray.models import Area, Finding, Platform, Severity, Status
 
 # The lists of workloads in a cluster report. Trivy has renamed them over time.
@@ -112,19 +118,12 @@ def _misconfiguration(item: dict[str, Any]) -> dict[str, Any]:
 
 
 def _vulnerability(item: dict[str, Any]) -> dict[str, Any]:
-    """One finding per CVE, grouped by package because upgrading the package is the fix."""
-    package, fixed = item["PkgName"], clean(item.get("FixedVersion"))
-    installed = clean(item.get("InstalledVersion"))
-    return {
-        "check_id": f"trivy-vuln-{package}",
-        "title": f"Vulnerable package: {package}",
-        "description": f"{item['VulnerabilityID']} in {package} {installed}. "
-        f"{clean(item.get('Title'))}".strip(),
+    package, installed = item["PkgName"], clean(item.get("InstalledVersion"))
+    description = f"{item['VulnerabilityID']} in {package} {installed}. {clean(item.get('Title'))}"
+    fixed = clean(item.get("FixedVersion"))
+    return vulnerable_package("trivy", package, fixed, description) | {
         "severity": severity_of(item.get("Severity")),
         "status": Status.FAIL,
-        "remediation": f"Upgrade {package} to {fixed} or later and rebuild."
-        if fixed
-        else f"No fixed version of {package} yet. Remove it or limit access to it.",
     }
 
 
@@ -136,6 +135,5 @@ def _secret(item: dict[str, Any]) -> dict[str, Any]:
         "description": f"Found at line {item.get('StartLine', '?')}. Value not shown.",
         "severity": severity_of(item.get("Severity")),
         "status": Status.FAIL,
-        "remediation": "Revoke and rotate the secret, remove it from history, "
-        "and load it from a secret manager.",
+        "remediation": LEAKED_VALUE_REMEDY,
     }
