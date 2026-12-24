@@ -19,7 +19,7 @@ replaced each time.
 |---|---|---|
 | The scanner reports a pass after patching (Prowler, Checkov) | The score rises with every fix | Nothing |
 | The scanner drops patched findings (Trivy image vulnerabilities) | The roadmap shrinks, but the score stays 0.0 until nothing is left | Follow the roadmap, not the score |
-| Old and new reports in one folder | A failure in any file counts, so patched items **stay on the roadmap**, with no warning | Keep one folder per day |
+| Old and new reports in one folder | A failure in any file counts, so patched items **stay on the roadmap**. A warning names the file that repeats findings | Keep one folder per day |
 | A run stops with exit code 1 | The previous report stays in `--out` | Use a new `--out` each day |
 
 There is no compare command. To list what was fixed and what is new between two days, compare the
@@ -51,8 +51,10 @@ Three cases to know before you block a release on it:
 
 - **No evidence is not a pass.** A clean scan that lists no checks at all has no score, so the gate
   exits with 3. An empty list, such as a Security Hub export with no findings, exits with 1.
-- **A bad file inside a folder is only a warning.** The gate can then pass on incomplete input. Name
-  the files instead of the folder to make a bad file fail the step.
+- **A file that cannot be read stops the gate**, also inside a folder: exit code 1 and no report.
+  This includes any other JSON or CSV file, so keep only scanner reports in the folder. Without
+  `--fail-below`, such a file is skipped with a warning. Single records that cannot be read are
+  always only a warning.
 - **Scanners that list only failures** score 0.0 until they are clean, so a limit above 0 allows no
   failure at all.
 

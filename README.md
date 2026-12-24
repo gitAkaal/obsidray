@@ -25,8 +25,9 @@ apply to us?
 **Who it is for:** the person who runs the scanners in a small or mid-size team and has to
 decide what gets fixed next, or explain progress to a manager or auditor.
 
-**Early version:** totals were checked against public sample files of every scanner listed below,
-except Checkov and Security Hub, which were only tested on made-up files. The Prowler samples are tiny (3 to 6 checks each) and carry no ISO 27001 or SOC 2 tags.
+**Early version:** totals were checked against public sample files of every scanner listed below.
+The Prowler, Checkov and Security Hub samples are small, and the Prowler ones carry no ISO 27001 or
+SOC 2 tags.
 Compare the totals in your first report with your scanner's own, and report any difference as an
 issue. Records that repeat the same check on the same resource count once.
 
@@ -158,7 +159,9 @@ Options for `build`:
 | `--format` | Read every input with this adapter |
 | `--config` | Overrides file, see below |
 | `--weights` | Your own copy of `src/obsidray/data/scoring_weights.yaml` |
-| `--fail-below` | Exit with code 3 when the maturity is lower, for CI. Input errors exit with code 1 |
+| `--fail-below` | Exit with code 3 when the maturity is lower, for CI. Input errors exit with code 1, and so does a file in a folder that cannot be read |
+
+To build a report every day or in a pipeline, see [Daily reports and CI/CD](docs/daily-and-ci.md).
 
 Set your own effort or area for a check with an overrides file:
 
@@ -180,7 +183,7 @@ All the numbers are in `scoring_weights.yaml`.
 
 ## Large exports
 
-A generated Prowler export of 50,000 findings (187 MB) takes about 3 seconds and 550 MB of memory
+A generated Prowler export of 50,000 findings (190 MB) takes about 5 seconds and 700 MB of memory
 on a laptop. Time and memory grow with the size of the export.
 
 ## Compliance packs

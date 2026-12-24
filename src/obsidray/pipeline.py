@@ -42,7 +42,11 @@ JS_ASSIGNMENT = re.compile(r"^\s*(?:var\s+|const\s+)?[A-Za-z_]\w*\s*=\s*")
 
 @dataclass(frozen=True)
 class BuildOptions:
-    """What the user chose. `adapter` forces one scanner format for every input."""
+    """What the user chose.
+
+    `adapter` forces one scanner format for every input. `strict` stops at an unusable file in a
+    folder, which is otherwise skipped with a warning.
+    """
 
     inputs: tuple[Path, ...] = ()
     answers: Path | None = None
@@ -51,6 +55,7 @@ class BuildOptions:
     adapter: str | None = None
     overrides: Path | None = None
     weights: Path | None = None
+    strict: bool = False
     synthetic: bool = False
 
 
@@ -120,7 +125,7 @@ def _read_inputs(options: BuildOptions, intake: Intake) -> tuple[list[Finding], 
             adapter = ADAPTERS[options.adapter] if options.adapter else _detect(path, data)
             parsed = _parse(path, data, adapter, intake)
         except InputError as error:
-            if named:
+            if named or options.strict:
                 raise
             intake.warn(f"Skipped {error}")
             continue

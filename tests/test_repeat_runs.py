@@ -194,8 +194,13 @@ def test_a_clean_scan_that_lists_no_checks_has_no_score_and_fails_the_gate():
     assert report()["overall"]["score"] is None
 
 
-def test_an_unusable_file_in_a_folder_is_a_warning_the_next_step_can_read():
+@pytest.mark.parametrize("content", ["[{", "{}"], ids=["cut", "unknown"])
+def test_an_unusable_file_in_a_folder_fails_the_gate_and_is_a_warning_without_it(content):
     write("scans/good.json", PATCHED)
-    Path("scans/cut.json").write_text("[{", encoding="utf-8")
-    assert build("scans", "--fail-below", "3").returncode == 0
-    assert any("cut.json" in warning for warning in report()["warnings"])
+    Path("scans/bad.json").write_text(content, encoding="utf-8")
+    gate = build("scans", "--fail-below", "3")
+    assert gate.returncode == 1
+    assert "bad.json" in gate.stderr
+    assert not Path("obsidray-out").exists()
+    assert build("scans").returncode == 0
+    assert any("bad.json" in warning for warning in report()["warnings"])
