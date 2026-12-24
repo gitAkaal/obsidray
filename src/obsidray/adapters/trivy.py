@@ -7,6 +7,8 @@ from typing import Any
 from obsidray.adapters.base import Intake, clean, severity_of
 from obsidray.models import Area, Finding, Platform, Severity, Status
 
+# The lists of workloads in a cluster report. Trivy has renamed them over time.
+CLUSTER_LISTS = ("Resources", "Findings", "Vulnerabilities", "Misconfigurations")
 CONTAINER_CONFIG_TYPES = {"dockerfile", "kubernetes", "helm"}
 NO_VULNERABILITIES = {
     "check_id": "trivy-vuln-none",
@@ -43,7 +45,7 @@ class TrivyAdapter:
     def detect(self, data: Any) -> bool:
         if not isinstance(data, dict):
             return False
-        is_cluster = "ClusterName" in data and ("Resources" in data or "Findings" in data)
+        is_cluster = "ClusterName" in data and any(key in data for key in CLUSTER_LISTS)
         return is_cluster or ("SchemaVersion" in data and "ArtifactName" in data)
 
     def parse(self, data: Any, intake: Intake) -> Iterator[Finding]:
@@ -68,7 +70,8 @@ def _cluster(data: dict[str, Any], intake: Intake) -> Iterator[Finding]:
             intake.warn(f"Trivy could not scan {name}: {item['Error']}")
         return _results(item, scope, intake)
 
-    return intake.each(data.get("Resources") or data.get("Findings") or [], read)
+    workloads = [item for key in CLUSTER_LISTS for item in data.get(key) or []]
+    return intake.each(workloads, read)
 
 
 def _results(report: dict[str, Any], scope: Scope, intake: Intake) -> Iterator[Finding]:

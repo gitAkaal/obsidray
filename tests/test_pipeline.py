@@ -54,6 +54,12 @@ def test_load_rejects_broken_files(tmp_path, text):
         load_data(write(tmp_path / "bad.json", text))
 
 
+def test_load_suggests_a_new_scan_for_one_record_per_line(tmp_path):
+    records = '{"Control": "1.1", "Status": "Pass"}\n{"Control": "1.2", "Status": "FAIL"}\n'
+    with pytest.raises(InputError, match="Prowler 2.*scan again with a current one"):
+        load_data(write(tmp_path / "old.json", records))
+
+
 def test_load_rejects_binary_missing_and_large_files(tmp_path, monkeypatch):
     binary = tmp_path / "binary.json"
     binary.write_bytes(b"\xff\xfe\x00")

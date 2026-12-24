@@ -61,7 +61,7 @@ service_areas:
     azure active directory, organizations, cloudidentity]
   data: [s3, kms, rds, dynamodb, storage, storageaccounts, cloudstorage, cloudsql, bigquery, efs,
     objectstorage, oss, keyvault, sqlserver, cosmosdb, database, vault, sharepoint, drive, purview,
-    macie]
+    macie, acm]
   network: [vpc, elb, elbv2, cloudfront, networkfirewall, network, waf, wafv2, dns, route53, slb,
     apigateway]
   logging: [cloudtrail, cloudwatch, config, guardduty, securityhub, logging, monitor, cloudmonitor,
@@ -79,10 +79,10 @@ keyword_areas:
       ai agent]
   - area: logging
     words: [log, logging, audit, trail, monitoring, alert, alarm, threat detection, retention,
-      content reporting, reporting message]
+      content reporting, reporting message, export sink]
   - area: incident_response
     words: [backup, disaster recovery, recovery point, point in time recovery, restore, snapshot,
-      incident, replication]
+      incident, replication, contact detail]
   - area: containers
     words: [container, pod, image, kubernetes, kubelet, cluster, namespace, privileged container]
   - area: identity

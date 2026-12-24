@@ -25,13 +25,14 @@ apply to us?
 **Who it is for:** the person who runs the scanners in a small or mid-size team and has to
 decide what gets fixed next, or explain progress to a manager or auditor.
 
-**Early version:** totals were checked against the public sample files of Prowler (OCSF), Maester,
-ScubaGear and ScubaGoggles. The Prowler samples are tiny (5 or 6 checks each) and carry no ISO 27001
-or SOC 2 tags. Trivy, ScoutSuite and older Prowler output are tested only with made-up files.
+**Early version:** totals were checked against public sample files of every scanner listed below.
+The Prowler samples are tiny (3 to 6 checks each) and carry no ISO 27001 or SOC 2 tags.
 Compare the totals in your first report with your scanner's own, and report any difference as an
 issue. Records that repeat the same check on the same resource count once.
 
 ## Quick start
+
+![The steps below in a terminal: install, run the demo, open the report, then build one from scanner files](docs/demo.gif)
 
 You need Python 3.11 or later. The commands are tested on Linux; on Windows, use WSL.
 Obsidray is not on PyPI yet, so install it from a copy of this repository. Run this in its
@@ -93,8 +94,8 @@ Obsidray recognises the format by itself. Use `--format` with the name to force 
 
 | Name | Reads | Note |
 |---|---|---|
-| `prowler` | Prowler OCSF JSON, and the older native JSON | The older format has not been checked against a real file yet |
-| `trivy` | Trivy JSON: config, image, filesystem, repository, Kubernetes | Add `--include-non-failures` to your Trivy command. Without it Trivy leaves out passed checks and the score looks too low |
+| `prowler` | Prowler OCSF JSON, and the older native JSON | Prowler 3 or later. Prowler 2 files are refused |
+| `trivy` | Trivy JSON: config, image, filesystem, repository, Kubernetes | Trivy 0.20 or later. Add `--include-non-failures` to your Trivy command. Without it Trivy leaves out passed checks and the score looks too low |
 | `maester` | Maester, ScubaGear and ScubaGoggles JSON | Checks your licence does not cover are left out of the score |
 | `scoutsuite` | ScoutSuite results, JS or JSON | |
 | `generic` | CSV or JSON in the schema below | For any other tool or a manual review |
@@ -204,7 +205,6 @@ Please read these limits before you rely on a pack:
 ## Roadmap
 
 - More regions, such as EU NIS2 and US HIPAA
-- Check Trivy, ScoutSuite and older Prowler output against real exports
 - Compare two reports to show progress
 - Publish on PyPI
 

@@ -179,6 +179,19 @@ def test_trivy_cluster():
     assert warnings == ["Trivy could not scan Node/n1: timed out"]
 
 
+def test_trivy_cluster_with_separate_lists():
+    workload = {"Namespace": "shop", "Kind": "Deployment", "Name": "web"}
+    check = {"ID": "KSV001", "Title": "Can elevate its privileges", "Status": "FAIL"}
+    report = {
+        "ClusterName": "",
+        "Vulnerabilities": [workload | {"Results": [{"Vulnerabilities": VULNERABILITIES}]}],
+        "Misconfigurations": [workload | {"Results": [{"Misconfigurations": [check]}]}],
+    }
+    _, findings, _ = parse(report)
+    assert [f.check_id for f in findings] == ["trivy-vuln-openssl"] * 2 + ["KSV001"]
+    assert {f.resource_id for f in findings} == {"shop/Deployment/web"}
+
+
 def maester_test(result, **detail):
     return {
         "Id": f"MT.{result}.{len(detail)}.{detail.get('TestSkipped', '')}",

@@ -33,6 +33,10 @@ from obsidray.resources import (
 
 MAX_INPUT_BYTES = 300 * 1024 * 1024
 INPUT_SUFFIXES = {".json", ".js", ".csv"}
+RESCAN_HINT = (
+    "If the scanner is an old version, such as Prowler 2 or Trivy 0.19, "
+    "scan again with a current one"
+)
 JS_ASSIGNMENT = re.compile(r"^\s*(?:var\s+|const\s+)?[A-Za-z_]\w*\s*=\s*")
 
 
@@ -99,7 +103,9 @@ def load_data(path: Path) -> Any:
     except OSError as error:
         raise InputError(f"{path.name}: cannot be read ({error.strerror})") from error
     except (ValueError, RecursionError, csv.Error) as error:
-        raise InputError(f"{path.name}: not valid JSON or CSV ({error})") from error
+        # Prowler 2 writes one JSON record per line, which the parser reports as extra data.
+        hint = f". {RESCAN_HINT}" if "Extra data" in str(error) else ""
+        raise InputError(f"{path.name}: not valid JSON or CSV ({error}){hint}") from error
 
 
 def _read_inputs(options: BuildOptions, intake: Intake) -> tuple[list[Finding], list[InputSummary]]:
@@ -137,7 +143,7 @@ def _files(paths: Iterable[Path]) -> Iterator[tuple[Path, bool]]:
 def _detect(path: Path, data: Any) -> Adapter:
     adapter = detect_adapter(data)
     if adapter is None:
-        raise InputError(f"{path.name}: not a scanner output that obsidray knows")
+        raise InputError(f"{path.name}: not a scanner output that obsidray knows. {RESCAN_HINT}")
     return adapter
 
 
