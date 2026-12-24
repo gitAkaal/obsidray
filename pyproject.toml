@@ -1,0 +1,61 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cloudrung"
+version = "0.1.0"
+description = "Turn the security scanner reports you already have into a maturity score, a ranked fix-next roadmap and compliance readiness views, fully offline."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "cloudrung contributors" }]
+keywords = ["security", "cspm", "maturity", "compliance", "dpdp", "cert-in", "prowler", "trivy"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+]
+dependencies = [
+    "jinja2>=3.1.6",
+    "pydantic>=2.7,<3",
+    "pyyaml>=6.0.1",
+    "rich>=13.7",
+    "typer>=0.12.5",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.9"]
+
+[project.scripts]
+cloudrung = "cloudrung.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cloudrung"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "LICENSE", "NOTICE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RET", "ARG", "C901", "PLR0912", "PLR0913"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.per-file-ignores]
+"src/cloudrung/cli.py" = ["PLR0913", "B008"]  # one parameter per command-line option
+"tests/*" = ["S101"]

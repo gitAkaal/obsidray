@@ -1,0 +1,112 @@
+# Control IDs only, with our own short descriptions. No text from the standard is reproduced.
+id: iso27001_ref
+name: ISO 27001 reference
+region: Global
+version: "ISO/IEC 27001:2022 Annex A (control IDs only)"
+reviewed: "2026-12-24"
+summary: Technical checks that produce useful evidence for selected Annex A control IDs.
+sources:
+  - {title: ISO/IEC 27001 overview page, url: "https://www.iso.org/standard/27001"}
+controls:
+  - id: A.5.15
+    title: Who may access what
+    summary: Access is granted by need and reviewed.
+    areas: [identity]
+    keywords: [privilege, privileged, admin, administrator, policy, role, wildcard, least privilege]
+    tags: ["ISO27001-2022:A.5.15"]
+    questions: [access_review]
+  - id: A.5.17
+    title: Sign-in secrets
+    summary: Passwords, keys and tokens are strong, protected and changed.
+    areas: [identity, devsecops_iac, data]
+    keywords: [password, access key, secret, credential, token, rotation, rotate]
+    tags: ["ISO27001-2022:A.5.17"]
+    questions: [secret_rotation]
+  - id: A.5.19
+    title: Supplier risk
+    summary: Suppliers that touch your data are listed and assessed.
+    questions: [vendor_inventory]
+    tags: ["ISO27001-2022:A.5.19"]
+  - id: A.5.23
+    title: Cloud service use
+    summary: Cloud accounts have owners, tags and agreed settings.
+    areas: [cost_governance]
+    keywords: [tag, tagging, label, budget, owner]
+    tags: ["ISO27001-2022:A.5.23"]
+    questions: [cost_owner, tag_coverage]
+  - id: A.5.24
+    title: Incident planning
+    summary: People know their role before an incident starts.
+    questions: [ir_playbook]
+    tags: ["ISO27001-2022:A.5.24"]
+  - id: A.5.28
+    title: Evidence keeping
+    summary: Audit and incident evidence is kept where it cannot be changed.
+    questions: [audit_evidence]
+    tags: ["ISO27001-2022:A.5.28"]
+  - id: A.8.2
+    title: Privileged accounts
+    summary: Administrator rights are few, separate and time-limited.
+    areas: [identity, containers]
+    keywords: [admin, administrator, root, privileged, cluster admin, owner]
+    tags: ["ISO27001-2022:A.8.2"]
+    questions: [mfa_exceptions]
+  - id: A.8.5
+    title: Strong sign-in
+    summary: Everyone signs in with more than a password.
+    areas: [identity]
+    keywords: [mfa, multi factor, 2sv, 2 step, phishing resistant, legacy authentication]
+    tags: ["ISO27001-2022:A.8.5"]
+    questions: [mfa_universal]
+  - id: A.8.8
+    title: Known vulnerabilities
+    summary: Vulnerable software is found and patched in a set time.
+    areas: [containers, devsecops_iac]
+    keywords: [cve, vulnerability, vulnerabilities, patch, scan, scanning, outdated, version]
+    tags: ["ISO27001-2022:A.8.8"]
+    questions: [image_patching]
+  - id: A.8.9
+    title: Known-good settings
+    summary: Settings are defined in code and drift is noticed.
+    areas: [devsecops_iac, containers]
+    keywords: [privileged, root, configuration, host network, security context, limit, baseline]
+    tags: ["ISO27001-2022:A.8.9"]
+    questions: [iac_only_change]
+  - id: A.8.13
+    title: Backups
+    summary: Backups exist, are protected, and restores have been tried.
+    areas: [incident_response, data]
+    keywords: [backup, recovery, snapshot, versioning]
+    tags: ["ISO27001-2022:A.8.13"]
+    questions: [backup_immutable, backup_restore_test]
+  - id: A.8.15
+    title: Audit logs
+    summary: Important actions are logged and logs are protected.
+    areas: [logging]
+    keywords: [log, logging, audit, trail, cloudtrail, actiontrail, retention]
+    tags: ["ISO27001-2022:A.8.15"]
+    questions: [log_central]
+  - id: A.8.16
+    title: Watching for trouble
+    summary: Alerts exist and someone acts on them.
+    areas: [logging]
+    keywords: [alert, alarm, detector, guardduty, threat, monitoring, defender]
+    tags: ["ISO27001-2022:A.8.16"]
+    questions: [alert_triage]
+  - id: A.8.17
+    title: Clock sync
+    summary: Systems share one trusted time source.
+    questions: [ntp_sync]
+    tags: ["ISO27001-2022:A.8.17"]
+  - id: A.8.20
+    title: Network limits
+    summary: Only the needed ports and services can be reached.
+    areas: [network]
+    keywords: [ingress, public, internet, firewall, security group, security list, nsg, ssh, rdp, port]
+    tags: ["ISO27001-2022:A.8.20"]
+  - id: A.8.24
+    title: Encryption
+    summary: Data is encrypted when stored and when sent.
+    areas: [data, network, devsecops_iac]
+    keywords: [encrypt, encrypted, encryption, tls, ssl, https, kms, cmk, key]
+    tags: ["ISO27001-2022:A.8.24"]

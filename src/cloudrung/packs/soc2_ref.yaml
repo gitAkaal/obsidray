@@ -1,0 +1,93 @@
+# Criteria IDs only, with our own short descriptions. No text from the criteria is reproduced.
+id: soc2_ref
+name: SOC 2 reference
+region: Global
+version: "Trust Services Criteria (criteria IDs only)"
+reviewed: "2026-12-24"
+summary: Technical checks that produce useful evidence for selected SOC 2 criteria IDs.
+sources:
+  - {title: AICPA SOC 2 overview page, url: "https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2"}
+controls:
+  - id: CC6.1
+    title: Access controls in place
+    summary: Sign-in is strong and stored data is protected from the wrong people.
+    areas: [identity, data]
+    keywords: [mfa, multi factor, 2sv, password, encrypt, encrypted, encryption, public access]
+    tags: ["SOC2:cc_6_1"]
+    questions: [mfa_universal]
+  - id: CC6.2
+    title: Accounts added and removed
+    summary: Accounts are created with approval and removed when no longer needed.
+    areas: [identity]
+    keywords: [unused, inactive, stale, guest, access key]
+    tags: ["SOC2:cc_6_2"]
+    questions: [access_review]
+  - id: CC6.3
+    title: Least privilege
+    summary: Roles give only the access that the job needs.
+    areas: [identity, containers]
+    keywords: [admin, administrator, privilege, privileged, wildcard, role, owner]
+    tags: ["SOC2:cc_6_3"]
+    questions: [access_review]
+  - id: CC6.6
+    title: Protection from outside
+    summary: Internet-facing entry points are few and filtered.
+    areas: [network]
+    keywords: [ingress, public, internet, firewall, security group, security list, nsg, waf, ssh, rdp]
+    tags: ["SOC2:cc_6_6"]
+  - id: CC6.7
+    title: Data on the move
+    summary: Data is encrypted in transit and sharing is controlled.
+    areas: [data, network]
+    keywords: [tls, ssl, https, transit, sharing, external sharing]
+    tags: ["SOC2:cc_6_7"]
+  - id: CC6.8
+    title: Unwanted software
+    summary: Unsafe images and workloads are blocked.
+    areas: [containers, devsecops_iac]
+    keywords: [cve, vulnerability, vulnerabilities, scan, scanning, privileged, malware]
+    tags: ["SOC2:cc_6_8"]
+    questions: [image_patching]
+  - id: CC7.1
+    title: Finding weak settings
+    summary: Risky changes and new weaknesses are detected.
+    areas: [logging, devsecops_iac]
+    keywords: [config, configuration, drift, scan, scanning, baseline, recorder]
+    tags: ["SOC2:cc_7_1"]
+    questions: [iac_only_change]
+  - id: CC7.2
+    title: Monitoring
+    summary: Activity is logged centrally and unusual events raise alerts.
+    areas: [logging]
+    keywords: [log, logging, audit, trail, cloudtrail, actiontrail, alert, alarm, guardduty, detector]
+    tags: ["SOC2:cc_7_2"]
+    questions: [log_central, alert_triage]
+  - id: CC7.4
+    title: Incident response
+    summary: There is a plan for incidents and people have used it.
+    tags: ["SOC2:cc_7_4"]
+    questions: [ir_playbook]
+  - id: CC7.5
+    title: Recovery
+    summary: Services can be restored, and this has been tested.
+    areas: [incident_response, data]
+    keywords: [backup, recovery, snapshot, versioning]
+    tags: ["SOC2:cc_7_5"]
+    questions: [backup_restore_test]
+  - id: CC8.1
+    title: Controlled change
+    summary: Infrastructure changes go through review and code.
+    tags: ["SOC2:cc_8_1"]
+    questions: [iac_only_change]
+  - id: CC9.2
+    title: Vendor risk
+    summary: Vendors are listed, assessed and under contract.
+    tags: ["SOC2:cc_9_2"]
+    questions: [vendor_inventory]
+  - id: A1.2
+    title: Backups for availability
+    summary: Backups are kept apart from production and cannot be altered.
+    areas: [incident_response, data]
+    keywords: [backup, recovery, snapshot, multi az]
+    tags: ["SOC2:a_1_2"]
+    questions: [backup_immutable]

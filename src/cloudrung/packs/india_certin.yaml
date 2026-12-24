@@ -1,0 +1,47 @@
+id: india_certin
+name: CERT-In readiness
+region: India
+version: "Directions 20(3)/2022-CERT-In, 28 April 2022"
+reviewed: "2026-12-24"
+summary: Six-hour incident reporting, 180-day logs kept in India, and time sync to NIC or NPL.
+sources:
+  - {title: "CERT-In Directions of 28 April 2022", url: "https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf"}
+  - {title: "CERT-In FAQs, May 2022", url: "https://www.cert-in.org.in/PDF/FAQs_on_CyberSecurityDirections_May2022.pdf"}
+retention:
+  - days: 180
+    applies_to: ICT system logs, on a rolling basis
+    basis: rule
+    location: Within Indian jurisdiction
+    source_ref: Direction (iv)
+clocks:
+  - name: Report the incident to CERT-In
+    hours: 6
+    trigger: Noticing a listed incident, or being told about it
+    source_ref: Direction (ii)
+controls:
+  - id: time-sync
+    title: Time sync to NIC or NPL
+    summary: Clocks follow NIC or NPL time servers, or a source traceable to them.
+    questions: [ntp_sync]
+  - id: report-6h
+    title: Six-hour incident report
+    summary: The team can send a report within six hours and has practised it.
+    questions: [ir_6h_drill, ir_playbook]
+  - id: logs-on
+    title: Logs switched on
+    summary: Audit logs are enabled on every platform in use.
+    areas: [logging]
+    keywords: [log, logging, audit, trail, cloudtrail, actiontrail, flow log]
+    questions: [log_central]
+  - id: logs-180d-india
+    title: 180 days of logs in India
+    summary: Logs are kept for a rolling 180 days with a copy in India.
+    areas: [logging]
+    keywords: [retention, retain, log expiry]
+    questions: [log_retention_region]
+  - id: detect
+    title: Incidents get noticed
+    summary: Alerts are on and someone looks at them, so the six-hour clock can be met.
+    areas: [logging]
+    keywords: [alert, alarm, detector, guardduty, threat, monitoring, defender]
+    questions: [alert_triage]

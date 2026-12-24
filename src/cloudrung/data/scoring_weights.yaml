@@ -1,0 +1,38 @@
+# Every number behind the scores and the ranking. Copy this file, edit it, and pass it with
+# `--weights` to use your own.
+
+# Names for scores 0 to 5. A score takes the name of the level it has fully reached.
+levels: [Absent, Ad hoc, Developing, Defined, Managed, Optimised]
+
+# priority_score = (severity_weight * exposure_multiplier * env_multiplier
+#                   * compliance_fanout * area_gap_weight * affected_multiplier)
+#                  / square root of max(effort_hours, min_effort_hours)
+# The square root is there because effort is an estimate: it should not outweigh severity.
+severity_weight: {critical: 10, high: 7, medium: 4, low: 2, info: 0.5}
+exposure_multiplier: {internet: 1.5, unknown: 1.0, internal: 0.9}
+env_multiplier: {prod: 1.3, unknown: 1.0, staging: 0.8, dev: 0.6}
+# base + per_control for each mapped control in the selected packs, up to max.
+compliance_fanout: {base: 1.0, per_control: 0.1, max: 2.0}
+# base + per_missing_level * (5 - area score). An area without a score counts as no gap.
+area_gap_weight: {base: 1.0, per_missing_level: 0.2}
+# 1 + per_doubling each time the number of affected resources doubles, up to max.
+affected_multiplier: {per_doubling: 0.15, max: 2.0}
+min_effort_hours: 0.5
+
+# Area score when both kinds of evidence exist. With one kind, that kind counts in full.
+blend: {automated: 0.6, questionnaire: 0.4}
+
+# Signals are distinct checks with a pass or fail, plus answered questions.
+confidence: {high_signals: 10, medium_signals: 4, min_areas_overall: 5}
+
+# Weight of each area in the overall score.
+area_weights:
+  identity: 1.5
+  data: 1.25
+  network: 1.0
+  logging: 1.25
+  incident_response: 1.25
+  devsecops_iac: 1.0
+  containers: 1.0
+  ai_workloads: 0.75
+  cost_governance: 0.5

@@ -1,0 +1,279 @@
+{% from "charts.html.j2" import badge, heatmap, maturity_bars, number, percent %}
+{% set overall, totals = report.overall, report.totals %}
+{% macro card(item) %}
+{% set b = item.breakdown %}
+<article class="card" id="action-{{ item.rank }}" data-key="{{ item.key }}" data-platform="{{ item.platform }}" data-area="{{ item.area }}" data-severity="{{ item.severity }}" data-rank="{{ item.rank }}" data-effort="{{ item.effort_hours }}" data-affected="{{ item.affected_count }}">
+  <div class="card-top">
+    <div>
+      <p class="meta">#{{ item.rank }} · {{ platform_labels[item.platform] }} · {{ area_labels[item.area] }}</p>
+      <h3>{{ item.title }}</h3>
+    </div>
+    <p class="score"><strong>{{ "%.1f"|format(item.priority_score) }}</strong> priority</p>
+  </div>
+  <div class="card-row">
+    {{ badge(item.severity) }}
+    <span>{{ "%g"|format(item.effort_hours) }} h effort</span>
+    <span>{{ "Process gap" if item.kind == "process" else "{:,} affected".format(item.affected_count) }}</span>
+    <span class="ticks">
+      <label><input type="checkbox" data-state="progress"> In progress</label>
+      <label><input type="checkbox" data-state="done"> Done</label>
+    </span>
+  </div>
+  <details>
+    <summary>How to fix and why it ranks here</summary>
+    {% if item.description %}<p class="pre">{{ item.description }}</p>{% endif %}
+    <h4>Fix</h4>
+    <p class="pre">{{ item.remediation or "The scanner gave no fix text. See its documentation for this check." }}</p>
+    <h4>Score</h4>
+    <p class="formula">severity {{ "%g"|format(b.severity_weight) }} × exposure {{ "%g"|format(b.exposure_multiplier) }} ({{ item.exposure }}) × environment {{ "%g"|format(b.env_multiplier) }} ({{ item.environment }}) × compliance fan-out {{ "%g"|format(b.compliance_fanout) }} × area gap {{ "%g"|format(b.area_gap_weight) }} × affected resources {{ "%g"|format(b.affected_multiplier) }} ({{ "{:,}".format(item.affected_count) }}) ÷ √effort {{ "%g"|format(b.effort_hours) }} h = <strong>{{ "%.2f"|format(item.priority_score) }}</strong></p>
+    {% if item.sample_resources %}
+    <h4>Affected resources ({{ item.sample_resources|length }} of {{ "{:,}".format(item.affected_count) }} shown)</h4>
+    <ul class="samples">{% for name in item.sample_resources %}<li><code>{{ name }}</code></li>{% endfor %}</ul>
+    {% endif %}
+    {% if item.controls %}<h4>Controls</h4><p>{{ item.controls|join(", ") }}</p>{% endif %}
+    <p class="meta">Check {{ item.check_id }} · from {{ item.sources|join(", ") }}</p>
+  </details>
+</article>
+{% endmacro %}
+{% macro pack_view(pack) %}
+<details class="panel pack">
+  <summary>
+    <span class="pack-name">{{ pack.name }}</span>
+    <span class="meter" aria-hidden="true"><span style="width: {{ ((pack.readiness or 0) * 100)|round(1) }}%"></span></span>
+    <span class="pack-value">{{ percent(pack.readiness) }}</span>
+    <span class="meta">{{ pack.assessed }} of {{ pack.controls|length }} checks have data</span>
+  </summary>
+  <p>{{ pack.summary }}</p>
+  <div class="scroll" tabindex="0"><table>
+    <thead><tr><th>Check</th><th>Status</th><th class="num">Passing</th><th class="num">Failing</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for control in pack.controls %}
+    <tr>
+      <td><strong>{{ control.id }}</strong> {{ control.title }}<br><span class="meta">{{ control.summary }}</span></td>
+      <td>{{ badge(control.status) }}</td>
+      <td class="num">{{ control.checks_passing }}</td>
+      <td class="num">{{ control.checks_failing }}</td>
+      <td>
+        {%- for key in control.roadmap_keys[:8] %}<a href="#action-{{ ranks[key] }}">#{{ ranks[key] }}</a> {% endfor %}
+        {%- if control.roadmap_keys|length > 8 %}and {{ control.roadmap_keys|length - 8 }} more{% endif -%}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="meta">Pack {{ pack.id }} {{ pack.version }}, reviewed {{ pack.reviewed }}. Sources:
+    {% for source in pack.sources %}<a href="{{ source.url }}" rel="noreferrer">{{ source.title }}</a>{{ "" if loop.last else ", " }}{% endfor %}</p>
+</details>
+{% endmacro %}
+{% macro picker(name, title, options) %}
+<label>{{ title }}
+  <select name="{{ name }}">
+    {% for value, label in options %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+  </select>
+</label>
+{% endmacro %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ report.org }} cloud maturity report</title>
+<link rel="icon" href="data:image/svg+xml;base64,{{ favicon }}">
+<style>
+{% include "report.css" %}
+</style>
+</head>
+<body data-org="{{ report.org }}">
+<header class="top">
+  {% include "logo.svg" %}
+  <div>
+    <h1>{{ report.org }}</h1>
+    <p class="meta">Cloud maturity report · {{ report.generated_at }} · cloudrung {{ report.tool_version }}</p>
+  </div>
+  <button type="button" id="theme" hidden>Dark mode</button>
+</header>
+<main>
+<nav aria-label="Contents">
+  <a href="#h-overall">Global maturity</a>
+  <a href="#h-areas">Areas</a>
+  <a href="#h-platforms">Platforms</a>
+  <a href="#h-roadmap">Roadmap</a>
+  <a href="#h-compliance">Compliance</a>
+  {% if report.regions %}<a href="#h-regions">Reporting clocks</a>{% endif %}
+  <a href="#h-answers">Answers</a>
+  <a href="#h-quality">Data quality</a>
+</nav>
+{% if report.synthetic %}
+<p class="banner"><span class="icon warning" aria-hidden="true">!</span><span><strong>Synthetic data.</strong> This report was made from invented demo findings, not from a real organisation.</span></p>
+{% endif %}
+
+<section aria-labelledby="h-overall">
+  <h2 id="h-overall">Global maturity</h2>
+  <div class="overview">
+    <div class="panel hero">
+      <p><span class="big">{{ number(overall.score) }}</span> of 5</p>
+      <p><strong>{{ overall.level }}</strong></p>
+      <p class="meta">{{ (overall.confidence or "no")|capitalize }} confidence, {{ overall.areas_with_data }} of {{ report.areas|length }} areas have data</p>
+    </div>
+    <dl class="tiles">
+      {% for label, value in [
+        ("Actions in the roadmap", report.roadmap|length),
+        ("Findings read", totals.findings),
+        ("Failed", totals.failed),
+        ("Passed", totals.passed),
+        ("Need a manual check", totals.manual),
+        ("Skipped, no licence", totals.license_skipped),
+      ] %}
+      <div class="panel"><dt>{{ label }}</dt><dd>{{ "{:,}".format(value) }}</dd></div>
+      {% endfor %}
+    </dl>
+  </div>
+</section>
+
+<section aria-labelledby="h-areas">
+  <h2 id="h-areas">Maturity by area</h2>
+  <p class="meta">Score from 0 (absent) to 5 (optimised), from scanner results and questionnaire answers.</p>
+  <div class="panel">
+    <div class="scroll" tabindex="0">{{ maturity_bars(report.areas) }}</div>
+    <details>
+      <summary>Show as a table</summary>
+      <div class="scroll" tabindex="0"><table>
+        <thead><tr><th>Area</th><th class="num">Score</th><th>Level</th><th>Confidence</th><th class="num">Scanners</th><th class="num">Questionnaire</th><th class="num">Checks</th><th class="num">Answers</th><th>Note</th></tr></thead>
+        <tbody>
+        {% for area in report.areas %}
+        <tr><td><strong>{{ area.label }}</strong><br><span class="meta">{{ area.summary }}</span></td><td class="num">{{ number(area.score) }}</td><td>{{ area.level }}</td><td>{{ area.confidence or "–" }}</td><td class="num">{{ number(area.automated_score) }}</td><td class="num">{{ number(area.questionnaire_score) }}</td><td class="num">{{ area.checks }}</td><td class="num">{{ area.answers }}</td><td>{{ area.note or "" }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    </details>
+  </div>
+</section>
+
+<section aria-labelledby="h-platforms">
+  <h2 id="h-platforms">Maturity by platform and area</h2>
+  {% if report.platforms %}
+  <p class="meta">Scanner results only. A darker or lighter blue marks the score step shown in the key.</p>
+  <div class="panel">
+    <div class="scroll" tabindex="0">{{ heatmap(report.platforms, report.areas, platform_labels) }}</div>
+    <p class="key"><span>Score</span>{% for step in range(6) %}<span class="swatch h{{ step }}">{{ step }}</span>{% endfor %}<span class="swatch none">–</span><span>No data</span></p>
+    <details>
+      <summary>Show as a table</summary>
+      <div class="scroll" tabindex="0"><table>
+        <thead><tr><th>Platform</th><th class="num">Overall</th>{% for area in report.areas %}<th class="num">{{ area.label }}</th>{% endfor %}<th class="num">Passed</th><th class="num">Failed</th></tr></thead>
+        <tbody>
+        {% for platform in report.platforms %}
+        <tr><td><strong>{{ platform_labels[platform.platform] }}</strong></td><td class="num">{{ number(platform.score) }}</td>{% for area in report.areas %}<td class="num">{{ number(platform.areas.get(area.area)) }}</td>{% endfor %}<td class="num">{{ "{:,}".format(platform.passed) }}</td><td class="num">{{ "{:,}".format(platform.failed) }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    </details>
+  </div>
+  {% else %}
+  <p class="panel">No scanner results were given, so there is nothing to compare by platform.</p>
+  {% endif %}
+</section>
+
+<section aria-labelledby="h-roadmap">
+  <h2 id="h-roadmap">Roadmap</h2>
+  {% if report.roadmap %}
+  <p class="meta">Priority = severity × exposure × environment × compliance fan-out × area gap × affected resources ÷ the square root of effort in hours. Very small efforts are raised to a minimum first. Ticks are saved in this browser only.</p>
+  <form class="filters" id="filters" hidden>
+    <label class="wide">Search <input type="search" name="search" placeholder="Title, resource, check or control"></label>
+    {{ picker("platform", "Platform", [("", "All")] + platform_labels.items()|selectattr(0, "in", report.roadmap|map(attribute="platform")|list)|list) }}
+    {{ picker("area", "Area", [("", "All")] + area_labels.items()|list) }}
+    {{ picker("severity", "Severity", [("", "All"), ("critical", "Critical"), ("high", "High"), ("medium", "Medium"), ("low", "Low"), ("info", "Info")]) }}
+    {{ picker("state", "Progress", [("", "All"), ("open", "Not started"), ("progress", "In progress"), ("done", "Done")]) }}
+    {{ picker("sort", "Sort by", [("rank", "Priority"), ("severity", "Severity"), ("effort", "Least effort"), ("affected", "Most affected")]) }}
+    <button type="reset">Reset</button>
+  </form>
+  <p id="count" class="meta" role="status"></p>
+  <div id="cards">{% for item in report.roadmap %}{{ card(item) }}{% endfor %}</div>
+  <button type="button" id="more" hidden></button>
+  <p id="empty" class="panel" hidden>No action matches these filters. Use Reset to see them all.</p>
+  {% else %}
+  <p class="panel">No actions: nothing failed and no questionnaire answer left a gap.</p>
+  {% endif %}
+</section>
+
+<section aria-labelledby="h-compliance">
+  <h2 id="h-compliance">Compliance readiness</h2>
+  <p class="meta">How ready the technical controls look, from the same findings and answers. It does not decide whether a rule is met.</p>
+  {% if report.compliance %}
+  <h3>Global</h3>
+  {% for pack in report.compliance if pack.region == global_region %}{{ pack_view(pack) }}{% else %}<p class="panel">No global pack was selected.</p>{% endfor %}
+  {% for pack in report.compliance if pack.region != global_region %}
+  {% if loop.first %}<h3>Regional add-ons</h3>{% endif %}
+  {{ pack_view(pack) }}
+  {% endfor %}
+  {% else %}
+  <p class="panel">No compliance pack was selected.</p>
+  {% endif %}
+</section>
+
+{% if report.regions %}
+<section aria-labelledby="h-regions">
+  <h2 id="h-regions">Log retention and reporting clocks</h2>
+  {% for region in report.regions %}
+  <div class="panel">
+    <h3>{{ region.region }}</h3>
+    {% if region.retention %}
+    {% set plan = region.retention %}
+    <p>Keep logs for <strong>{{ plan.target_days }} days</strong>. The longest period comes from {{ plan.driver.pack }} ({{ plan.driver.basis }}).{% if plan.locations %} Location: {{ plan.locations|join("; ") }}.{% endif %}</p>
+    <div class="scroll" tabindex="0"><table>
+      <thead><tr><th>Pack</th><th class="num">Days</th><th>Applies to</th><th>Basis</th><th>Location</th><th>Source</th></tr></thead>
+      <tbody>{% for entry in plan.entries %}<tr><td>{{ entry.pack }}</td><td class="num">{{ entry.days }}</td><td>{{ entry.applies_to }}</td><td>{{ entry.basis|capitalize }}</td><td>{{ entry.location or "–" }}</td><td>{{ entry.source_ref }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% endif %}
+    {% if region.clocks %}
+    <div class="scroll" tabindex="0"><table>
+      <thead><tr><th>Pack</th><th>Report</th><th class="num">Hours</th><th>Clock starts</th><th>Source</th></tr></thead>
+      <tbody>{% for clock in region.clocks %}<tr><td>{{ clock.pack }}</td><td>{{ clock.name }}</td><td class="num">{{ clock.hours }}</td><td>{{ clock.trigger }}</td><td>{{ clock.source_ref }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section aria-labelledby="h-answers">
+  <h2 id="h-answers">Questionnaire answers</h2>
+  {% if report.answers|rejectattr("answer", "equalto", "unanswered")|list %}
+  <details class="panel">
+    <summary>{{ report.answers|length }} questions</summary>
+    <div class="scroll" tabindex="0"><table>
+      <thead><tr><th>Area</th><th>Question</th><th>Answer</th></tr></thead>
+      <tbody>{% for row in report.answers %}<tr><td>{{ area_labels[row.question.area] }}</td><td>{{ row.question.text }}</td><td>{{ {"na": "Not applicable"}.get(row.answer, row.answer|capitalize) }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </details>
+  {% else %}
+  <p class="panel">No question was answered. Scores use scanner results only.</p>
+  {% endif %}
+</section>
+
+<section aria-labelledby="h-quality">
+  <h2 id="h-quality">Data quality</h2>
+  <div class="panel">
+    {% if report.inputs %}
+    <div class="scroll" tabindex="0"><table>
+      <thead><tr><th>Input file</th><th>Read as</th><th class="num">Findings</th></tr></thead>
+      <tbody>{% for source in report.inputs %}<tr><td><code>{{ source.file }}</code></td><td>{{ source.adapter }}</td><td class="num">{{ "{:,}".format(source.findings) }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}
+    <p>No scanner files were read.</p>
+    {% endif %}
+    <p>{{ "{:,}".format(totals.license_skipped) }} checks were skipped because the tenant has no licence for them. They are left out of the scores and do not count as passed or failed.</p>
+    {% if report.warnings %}
+    <h3>Warnings</h3>
+    <ul>{% for warning in report.warnings %}<li>{{ warning }}</li>{% endfor %}</ul>
+    {% endif %}
+  </div>
+</section>
+</main>
+<footer>{{ report.disclaimer }}</footer>
+<div id="tip" role="tooltip" hidden><strong></strong><span></span></div>
+<script>
+{% include "report.js" %}
+</script>
+</body>
+</html>

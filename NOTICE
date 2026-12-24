@@ -1,0 +1,17 @@
+cloudrung
+Copyright 2026 cloudrung contributors
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+The maturity model and the packs were written for this project. They refer to
+these public works:
+
+- NIST Cybersecurity Framework 2.0, NIST AI Risk Management Framework and CISA
+  Zero Trust Maturity Model: works of the United States Government.
+- OWASP SAMM and OWASP DevSecOps Maturity Model (DSOMM): documentation under
+  CC BY-SA 4.0. Only general concepts informed this project; no text was
+  copied. The DSOMM code is GPL-3.0 and is not used here.
+
+ISO/IEC 27001, SOC 2, CERT-In, DPDP and RBI are named only to say what a pack
+relates to. No text of ISO or AICPA publications is included. This project is
+not affiliated with or endorsed by any organisation named here.

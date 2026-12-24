@@ -1,0 +1,120 @@
+# How findings get an area, an effort estimate, an exposure and an environment.
+# Words match whole words in lower-cased text, with punctuation read as spaces.
+
+# `refs` cite the open frameworks each area is based on. `effort_hours` is the default
+# when no effort rule below matches.
+areas:
+  identity:
+    label: Identity & access
+    summary: Who can sign in, with which privileges, and how that is reviewed.
+    refs: [NIST CSF 2.0 PR.AA, CISA ZTMM Identity]
+    effort_hours: 6
+  data:
+    label: Data protection
+    summary: Encryption, key management, and who can reach stored data.
+    refs: [NIST CSF 2.0 PR.DS, CISA ZTMM Data]
+    effort_hours: 4
+  network:
+    label: Network exposure
+    summary: What is reachable from the internet, and how traffic is separated.
+    refs: [NIST CSF 2.0 PR.IR, CISA ZTMM Networks]
+    effort_hours: 4
+  logging:
+    label: Logging & detection
+    summary: Audit logs, how long they are kept, and alerts on them.
+    refs: [NIST CSF 2.0 DE.CM, NIST CSF 2.0 DE.AE]
+    effort_hours: 3
+  incident_response:
+    label: Incident response & recovery
+    summary: Playbooks, notification drills, backups and restore tests.
+    refs: [NIST CSF 2.0 RS.MA, NIST CSF 2.0 RS.CO, NIST CSF 2.0 RC.RP, OWASP SAMM Operations]
+    effort_hours: 8
+  devsecops_iac:
+    label: DevSecOps & IaC
+    summary: Secure change, infrastructure as code, secrets and patching.
+    refs: [NIST CSF 2.0 PR.PS, NIST CSF 2.0 ID.RA, OWASP SAMM Implementation]
+    effort_hours: 4
+  containers:
+    label: Containers & Kubernetes
+    summary: Image vulnerabilities, workload hardening and cluster settings.
+    refs: [NIST CSF 2.0 PR.PS, CISA ZTMM Applications and Workloads, OWASP DSOMM Build and Deployment]
+    effort_hours: 5
+  ai_workloads:
+    label: AI workloads
+    summary: Model access, data egress, guardrails and AI-specific logging.
+    refs: [NIST AI RMF GOVERN, NIST AI RMF MANAGE]
+    effort_hours: 6
+  cost_governance:
+    label: Cost & ownership
+    summary: Tagging, budgets and a named owner for spend and security cost.
+    refs: [NIST CSF 2.0 GV.RR, NIST CSF 2.0 ID.AM]
+    effort_hours: 3
+
+# Every finding from these platforms belongs to one area.
+platform_areas:
+  iac: devsecops_iac
+  ai: ai_workloads
+
+# Scanner service names, tried before the keywords. Write them in lower case with spaces.
+service_areas:
+  identity: [iam, entra, accessanalyzer, cognito, sso, ram, rbac, identity, login, directory, aad,
+    azure active directory, organizations, cloudidentity]
+  data: [s3, kms, rds, dynamodb, storage, storageaccounts, cloudstorage, cloudsql, bigquery, efs,
+    objectstorage, oss, keyvault, sqlserver, cosmosdb, database, vault, sharepoint, drive, purview,
+    macie]
+  network: [vpc, elb, elbv2, cloudfront, networkfirewall, network, waf, wafv2, dns, route53, slb,
+    apigateway]
+  logging: [cloudtrail, cloudwatch, config, guardduty, securityhub, logging, monitor, cloudmonitor,
+    actiontrail, sls, audit, cloudguard, defender, securitycenter, events]
+  incident_response: [backup, drs, ssmincidents, recoveryservices]
+  containers: [eks, ecr, ecs, aks, gke, oke, ack, artifacts, containerregistry, apiserver, etcd,
+    kubelet, core, controllermanager, scheduler]
+  ai_workloads: [bedrock, sagemaker, vertexai, cognitiveservices, openai]
+  cost_governance: [budgets, resourceexplorer2, trustedadvisor, costexplorer]
+
+# First match on the check ID and title wins, so put the more specific areas first.
+keyword_areas:
+  - area: ai_workloads
+    words: [bedrock, llm, model endpoint, prompt, generative ai, openai, vertex ai, copilot]
+  - area: logging
+    words: [log, logging, audit, trail, monitoring, alert, alarm, threat detection, retention]
+  - area: incident_response
+    words: [backup, recovery, restore, snapshot, incident, replication]
+  - area: containers
+    words: [container, pod, image, kubernetes, kubelet, cluster, namespace, privileged container]
+  - area: identity
+    words: [mfa, password, iam, role, user, admin, privilege, access key, credential, sign in,
+      login, legacy authentication, conditional access, identity, permission, service account]
+  - area: network
+    words: [network, firewall, security group, ingress, egress, port, vpc, subnet, ssh, rdp, tls,
+      load balancer, public ip]
+  - area: data
+    words: [encryption, encrypted, bucket, storage, database, kms, key rotation, sharing, dlp,
+      data loss]
+  - area: cost_governance
+    words: [tag, cost, budget, owner, unused, idle]
+fallback_area: devsecops_iac
+
+# Hours for one engineer to fix one kind of finding everywhere. First match wins. Override per
+# check with `--config`.
+effort_rules:
+  - hours: 1
+    words: [public access block, block public access, versioning, key rotation, password policy,
+      budget, contact]
+  - hours: 2
+    words: [log, logging, audit, trail, retention, root, alert, alarm, tag, legacy authentication]
+  - hours: 3
+    words: [security group, firewall, ingress, public, port, mfa, external sharing]
+  - hours: 8
+    words: [encryption at rest, least privilege, administrator access, wildcard, segmentation,
+      private endpoint, network policy]
+  - hours: 16
+    words: [migration, end of life, unsupported version]
+
+internet_words: [public, publicly accessible, internet, internet facing, "0.0.0.0/0", anonymous,
+  anyone with the link, external sharing]
+
+environment_words:
+  prod: [prod, production, prd, live]
+  staging: [staging, stage, stg, preprod, uat]
+  dev: [dev, development, sandbox, test, qa, demo]

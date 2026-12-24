@@ -1,0 +1,68 @@
+id: india_dpdp
+name: DPDP Act readiness
+region: India
+version: "DPDP Rules 2025, G.S.R. 846(E)"
+reviewed: "2026-12-24"
+summary: >-
+  Security safeguards, breach reporting and one-year logs for personal data. Most duties are
+  expected to be enforced from mid-May 2027.
+sources:
+  - {title: "DPDP Rules 2025, G.S.R. 846(E)", url: "https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf"}
+retention:
+  - days: 365
+    applies_to: Security logs and the related personal data, unless another law needs longer
+    basis: rule
+    source_ref: Rule 6(1)(e)
+  - days: 365
+    applies_to: Personal data, traffic data and processing logs
+    basis: rule
+    source_ref: Rule 8(3)
+clocks:
+  - name: Send the detailed breach report to the Data Protection Board
+    hours: 72
+    trigger: Becoming aware of a personal data breach (tell the Board and affected people first, without delay)
+    source_ref: Rule 7(2)(b)
+controls:
+  - id: encryption
+    title: Personal data encrypted
+    summary: Stored and sent data is encrypted, masked or otherwise protected.
+    areas: [data, network, devsecops_iac]
+    keywords: [encrypt, encrypted, encryption, tls, ssl, https, kms, cmk]
+  - id: access-control
+    title: Access to personal data
+    summary: Only approved people and systems reach personal data.
+    areas: [identity, data]
+    keywords: [mfa, multi factor, 2sv, public, public access, admin, privilege, sharing, anonymous]
+    questions: [mfa_universal, access_review]
+  - id: access-logs
+    title: Access is logged and reviewed
+    summary: Logs show who reached personal data, and someone reviews them.
+    areas: [logging]
+    keywords: [log, logging, audit, trail, cloudtrail, actiontrail, alert, alarm]
+    questions: [alert_triage]
+  - id: logs-1y
+    title: One year of logs
+    summary: Processing and security logs are kept for at least one year.
+    areas: [logging]
+    keywords: [retention, retain]
+    questions: [log_retention_region]
+  - id: breach-72h
+    title: Breach report in 72 hours
+    summary: The team can inform affected people and send a detailed report in time.
+    questions: [ir_72h_breach, ir_playbook]
+  - id: continuity
+    title: Data can be recovered
+    summary: Backups keep processing going if data is lost or locked.
+    areas: [incident_response, data]
+    keywords: [backup, recovery, snapshot, versioning]
+    questions: [backup_immutable, backup_restore_test]
+  - id: processors
+    title: Processor contracts
+    summary: Vendors that process personal data are listed and under contract.
+    questions: [vendor_inventory]
+  - id: residency
+    title: Where data goes
+    summary: Data leaving through AI services and other transfers is known and approved.
+    areas: [ai_workloads]
+    keywords: [egress, region, residency, private endpoint, public network]
+    questions: [ai_data_egress]

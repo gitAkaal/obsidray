@@ -1,0 +1,132 @@
+# Synthetic findings for `cloudrung demo`. Every account, name and result is made up.
+# demo.py expands these rows into files in the scanners' own formats.
+
+prowler:
+  - provider: aws
+    account: "111122223333"
+    name: demo-production
+    region: ap-south-1
+    checks:
+      - {id: iam_root_mfa_enabled, service: iam, severity: critical, title: Root user has MFA enabled, fix: Turn on MFA for the root user, failed: 1, tags: {ISO27001-2022: [A.5.17, A.8.5], SOC2: [cc_6_1]}}
+      - {id: iam_user_mfa_enabled_console_access, service: iam, severity: high, title: Console users have MFA enabled, fix: Require MFA for every console user, passed: 41, failed: 9, tags: {ISO27001-2022: [A.5.17, A.8.5], SOC2: [cc_6_1, cc_6_2]}}
+      - {id: iam_rotate_access_key_90_days, service: iam, severity: medium, title: Access keys are rotated within 90 days, fix: Replace long-lived access keys with roles and rotate the rest, passed: 22, failed: 14, tags: {ISO27001-2022: [A.5.17], SOC2: [cc_6_1]}}
+      - {id: s3_bucket_public_access, service: s3, severity: critical, title: S3 buckets are not open to public access, fix: Turn on S3 Block Public Access for the account, passed: 87, failed: 3, public: true, tags: {ISO27001-2022: [A.5.15, A.8.20], SOC2: [cc_6_1, cc_6_6]}}
+      - {id: ec2_ebs_volume_encryption, service: ec2, severity: medium, title: EBS volumes are encrypted, fix: Turn on EBS encryption by default and copy the existing volumes, passed: 140, failed: 312, tags: {ISO27001-2022: [A.8.24], SOC2: [cc_6_7]}}
+      - {id: ec2_securitygroup_allow_ingress_from_internet_to_port_22, service: ec2, severity: high, title: Security groups do not open SSH to the internet, fix: Close port 22 to the internet and use Session Manager, passed: 58, failed: 6, public: true, tags: {ISO27001-2022: [A.8.20], SOC2: [cc_6_6]}}
+      - {id: cloudtrail_multi_region_enabled, service: cloudtrail, severity: high, title: CloudTrail records every region, fix: Create one multi-region trail, passed: 1, tags: {ISO27001-2022: [A.8.15], SOC2: [cc_7_2]}}
+      - {id: guardduty_is_enabled, service: guardduty, severity: medium, title: GuardDuty is enabled, fix: Turn on GuardDuty in every region, passed: 2, failed: 3, tags: {ISO27001-2022: [A.8.16], SOC2: [cc_7_2]}}
+      - {id: rds_instance_backup_enabled, service: rds, severity: high, title: RDS instances have automated backups, fix: Set a backup retention period of at least 7 days, passed: 18, failed: 2, tags: {ISO27001-2022: [A.8.13], SOC2: [a_1_2]}}
+  - provider: azure
+    account: 00000000-0000-4000-8000-000000000001
+    name: demo-azure-production
+    region: centralindia
+    checks:
+      - {id: iam_subscription_owner_limit, service: iam, severity: high, title: Subscriptions have few permanent owners, fix: Move owners to time-limited elevation, passed: 1, failed: 2, tags: {ISO27001-2022: [A.8.2], SOC2: [cc_6_3]}}
+      - {id: storage_blob_public_access_level_is_disabled, service: storage, severity: high, title: Storage accounts do not allow public blobs, fix: Turn off public blob access on each storage account, passed: 24, failed: 5, public: true, tags: {ISO27001-2022: [A.5.15], SOC2: [cc_6_1]}}
+      - {id: network_ssh_internet_access_restricted, service: network, severity: high, title: Network security groups do not open SSH to the internet, fix: Remove the open rule and use Bastion, passed: 19, failed: 1, public: true, tags: {ISO27001-2022: [A.8.20], SOC2: [cc_6_6]}}
+      - {id: monitor_diagnostic_settings_exists, service: monitor, severity: medium, title: Activity log is exported, fix: Send the activity log to a central workspace, passed: 1, failed: 2, tags: {ISO27001-2022: [A.8.15], SOC2: [cc_7_2]}}
+  - provider: gcp
+    account: demo-gcp-production
+    name: demo-gcp-production
+    region: asia-south1
+    checks:
+      - {id: iam_sa_no_user_managed_keys, service: iam, severity: high, title: Service accounts have no user-managed keys, fix: Use workload identity instead of key files, passed: 12, failed: 7, tags: {ISO27001-2022: [A.5.17], SOC2: [cc_6_1]}}
+      - {id: cloudstorage_bucket_public_access, service: cloudstorage, severity: critical, title: Storage buckets are not public, fix: Enforce public access prevention, passed: 33, public: true, tags: {ISO27001-2022: [A.5.15], SOC2: [cc_6_1]}}
+      - {id: compute_firewall_rdp_access_from_the_internet_allowed, service: compute, severity: high, title: Firewall rules do not open RDP to the internet, fix: Limit the rule to the identity-aware proxy range, passed: 15, failed: 2, public: true, tags: {ISO27001-2022: [A.8.20], SOC2: [cc_6_6]}}
+      - {id: logging_sink_created, service: logging, severity: medium, title: Audit logs are copied to a sink, fix: Create an organisation-level log sink, failed: 1, tags: {ISO27001-2022: [A.8.15], SOC2: [cc_7_2]}}
+  - provider: kubernetes
+    account: demo-cluster
+    name: demo-cluster-production
+    region: payments
+    checks:
+      - {id: core_minimize_privileged_containers, service: core, severity: high, title: Pods do not run privileged containers, fix: Enforce the restricted pod security standard, passed: 64, failed: 5, tags: {ISO27001-2022: [A.8.9], SOC2: [cc_6_8]}}
+      - {id: core_minimize_root_containers_admission, service: core, severity: medium, title: Containers do not run as root, fix: Set runAsNonRoot in each workload, passed: 40, failed: 29, tags: {ISO27001-2022: [A.8.9], SOC2: [cc_6_8]}}
+      - {id: rbac_cluster_admin_usage, service: rbac, severity: high, title: The cluster-admin role is rarely bound, fix: Replace cluster-admin bindings with narrow roles, passed: 3, failed: 4, tags: {ISO27001-2022: [A.8.2], SOC2: [cc_6_3]}}
+  - provider: oraclecloud
+    account: ocid1.tenancy.oc1..demo
+    name: demo-oci-staging
+    region: ap-mumbai-1
+    checks:
+      - {id: identity_user_mfa_enabled_console_access, service: identity, severity: high, title: Console users have MFA enabled, fix: Require MFA in the sign-on policy, passed: 11, failed: 3, tags: {ISO27001-2022: [A.8.5], SOC2: [cc_6_1]}}
+      - {id: objectstorage_bucket_encrypted_with_cmk, service: objectstorage, severity: low, title: Buckets use customer-managed encryption keys, fix: Assign a vault key to each bucket, passed: 4, failed: 6, tags: {ISO27001-2022: [A.8.24], SOC2: [cc_6_7]}}
+      - {id: audit_log_retention_period_365_days, service: audit, severity: medium, title: Audit logs are kept for a year, fix: Set audit retention to 365 days, passed: 1, tags: {ISO27001-2022: [A.8.15], SOC2: [cc_7_2]}}
+  - provider: alibabacloud
+    account: "5000000000000001"
+    name: demo-alibaba-dev
+    region: ap-south-1
+    checks:
+      - {id: ram_user_mfa_enabled_console_access, service: ram, severity: high, title: RAM users have MFA enabled, fix: Require MFA for every RAM user, passed: 5, failed: 4, tags: {ISO27001-2022: [A.8.5], SOC2: [cc_6_1]}}
+      - {id: oss_bucket_not_publicly_accessible, service: oss, severity: critical, title: OSS buckets are not public, fix: Set the bucket ACL to private, passed: 8, failed: 1, public: true, tags: {ISO27001-2022: [A.5.15], SOC2: [cc_6_1]}}
+      - {id: actiontrail_multi_region_enabled, service: actiontrail, severity: high, title: ActionTrail records every region, fix: Create one multi-region trail, failed: 1, tags: {ISO27001-2022: [A.8.15], SOC2: [cc_7_2]}}
+
+maester:
+  - {id: MT.1001, title: Conditional Access requires MFA for all users, severity: High, result: Failed, block: Conditional Access}
+  - {id: MT.1002, title: Conditional Access requires MFA for administrators, severity: Critical, result: Passed, block: Conditional Access}
+  - {id: MT.1003, title: Legacy authentication is blocked, severity: High, result: Passed, block: Conditional Access}
+  - {id: MT.1004, title: Global administrators are limited to a small group, severity: High, result: Failed, block: Entra}
+  - {id: MT.1005, title: Unified audit log is enabled, severity: High, result: Passed, block: Purview}
+  - {id: MT.1006, title: Risky sign-ins require a password change, severity: Medium, result: Skipped, block: Conditional Access, skip: NotLicensedEntraIDP2}
+  - {id: MT.1007, title: Privileged roles need approval before use, severity: Medium, result: Skipped, block: Entra, skip: NotLicensedEntraIDP2}
+
+scubagoggles:
+  - {id: GWS.COMMONCONTROLS.1.1v1, product: commoncontrols, group: Phishing-Resistant MFA, title: Phishing-resistant MFA is required for all users, result: Fail, criticality: Shall}
+  - {id: GWS.COMMONCONTROLS.6.1v1, product: commoncontrols, group: Admin Accounts, title: Admin accounts are separate from daily accounts, result: Pass, criticality: Shall}
+  - {id: GWS.GMAIL.4.1v1, product: gmail, group: DMARC, title: A DMARC policy is published for every domain, result: Warning, criticality: Should}
+  - {id: GWS.DRIVEDOCS.1.1v1, product: drive, group: Sharing Outside the Organization, title: Public sharing of files outside the organization is limited, result: Fail, criticality: Shall}
+  - {id: GWS.COMMONCONTROLS.18.1v1, product: commoncontrols, group: Data Loss Prevention, title: Data loss prevention rules protect sensitive files, result: N/A, criticality: Shall, details: This control needs a license that the tenant does not have}
+
+scoutsuite:
+  - {id: iam-password-policy-minimum-length, service: iam, title: Password policy sets a long minimum length, level: warning, checked: 1, items: [iam.password_policy]}
+  - {id: ec2-default-security-group-with-rules, service: ec2, title: Default security group has rules, level: warning, checked: 6, items: [ec2.regions.ap-south-1.vpcs.vpc-demo1.security_groups.sg-demo1, ec2.regions.ap-south-1.vpcs.vpc-demo2.security_groups.sg-demo2]}
+  - {id: s3-bucket-no-logging, service: s3, title: Bucket access logging is off, level: warning, checked: 12, items: [s3.buckets.demo-dev-logs, s3.buckets.demo-dev-data, s3.buckets.demo-dev-web]}
+  - {id: cloudtrail-no-logging, service: cloudtrail, title: CloudTrail is not logging, level: danger, checked: 1, items: []}
+
+trivy_iac:
+  - {id: AVD-AWS-0107, target: network/main.tf, title: Security group rule allows traffic from the internet, severity: CRITICAL, status: FAIL, fix: Limit the source address range}
+  - {id: AVD-AWS-0088, target: storage/main.tf, title: Bucket has no encryption, severity: HIGH, status: FAIL, fix: Add a server-side encryption block}
+  - {id: AVD-AWS-0089, target: storage/main.tf, title: Bucket has no access logging, severity: LOW, status: PASS, fix: Add a logging block}
+  - {id: AVD-AWS-0057, target: iam/main.tf, title: IAM policy uses wildcards, severity: HIGH, status: FAIL, fix: List the exact actions and resources}
+  - {id: AVD-AWS-0132, target: storage/main.tf, title: Bucket has no customer-managed key, severity: LOW, status: PASS, fix: Use a KMS key}
+
+# Made-up packages and IDs, so nobody mistakes the demo for a real advisory.
+trivy_image:
+  - {id: DEMO-2026-0001, package: demo-tls, severity: CRITICAL, installed: 1.0.1, fixed: 1.0.9, title: Synthetic remote code execution}
+  - {id: DEMO-2026-0002, package: demo-zip, severity: HIGH, installed: 2.3.0, fixed: 2.3.4, title: Synthetic out-of-bounds write}
+  - {id: DEMO-2026-0003, package: demo-http, severity: MEDIUM, installed: 4.1.0, fixed: 4.2.0, title: Synthetic request smuggling}
+
+# Rows of the generic CSV format, one file per key.
+generic:
+  ai:
+    - {platform: ai, source: ai-review, check_id: ai_endpoint_private, title: Model endpoints are not reachable from the internet, status: fail, severity: high, area: ai_workloads, account: demo-ai-production, resource_id: endpoint/support-assistant, exposure: internet, environment: prod, remediation: Put the endpoint behind a private network link, effort_hours: "8"}
+    - {platform: ai, source: ai-review, check_id: ai_prompt_logging, title: Prompts and responses are logged, status: fail, severity: medium, area: ai_workloads, account: demo-ai-production, resource_id: endpoint/support-assistant, environment: prod, remediation: Turn on invocation logging with masking of personal data, effort_hours: "6"}
+    - {platform: ai, source: ai-review, check_id: ai_guardrail_attached, title: A guardrail is attached to each model, status: pass, severity: high, area: ai_workloads, account: demo-ai-production, resource_id: endpoint/support-assistant, environment: prod}
+    - {platform: ai, source: ai-review, check_id: ai_training_data_encrypted, title: Training data is encrypted, status: pass, severity: high, area: ai_workloads, account: demo-ai-production, resource_id: dataset/tickets, environment: prod}
+  finops:
+    - {platform: aws, source: finops-review, check_id: cost_budget_alerts, title: Every account has a budget alert, status: fail, severity: medium, area: cost_governance, account: demo-production, resource_id: budget/none, remediation: Create a monthly budget with alerts at 80 and 100 percent, effort_hours: "2"}
+    - {platform: aws, source: finops-review, check_id: cost_unattached_volumes, title: Unattached volumes are removed, status: fail, severity: low, area: cost_governance, account: demo-production, resource_id: report/unattached-volumes, remediation: Snapshot and delete the unattached volumes, effort_hours: "4"}
+    - {platform: azure, source: finops-review, check_id: cost_owner_tag, title: Resource groups have an owner tag, status: pass, severity: low, area: cost_governance, account: demo-azure-production, resource_id: policy/owner-tag}
+    - {platform: gcp, source: finops-review, check_id: cost_commitments_reviewed, title: Commitments are reviewed each quarter, status: pass, severity: low, area: cost_governance, account: demo-gcp-production, resource_id: review/commitments}
+
+# Quoted: YAML reads a bare yes or no as true or false.
+answers:
+  ir_playbook: "yes"
+  ir_6h_drill: "no"
+  ir_72h_breach: partial
+  backup_immutable: "no"
+  backup_restore_test: partial
+  ntp_sync: "yes"
+  log_central: partial
+  log_retention_region: "yes"
+  alert_triage: partial
+  mfa_universal: partial
+  mfa_exceptions: "no"
+  access_review: partial
+  secret_rotation: "no"
+  iac_only_change: partial
+  image_patching: partial
+  ai_data_egress: "no"
+  ai_access_review: partial
+  ai_guardrails: "yes"
+  cost_owner: "yes"
+  tag_coverage: partial
+  vendor_inventory: "yes"

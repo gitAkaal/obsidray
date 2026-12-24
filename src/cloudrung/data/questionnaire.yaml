@@ -1,0 +1,156 @@
+# What scanners cannot see. Answers: yes, partial, no, na, unanswered.
+# A "no" or "partial" adds `action` to the roadmap.
+- id: ir_playbook
+  area: incident_response
+  text: Is there a written incident response playbook with named roles, reviewed in the last 12 months?
+  action: Write or refresh the incident response playbook
+  remediation: Name an incident lead and a deputy, list severity levels, contacts and first-hour steps, and set a yearly review date.
+  severity: high
+  effort_hours: 16
+- id: ir_6h_drill
+  area: incident_response
+  text: Have you practised sending an incident report to the authority within 6 hours of noticing it?
+  action: Run a 6-hour incident reporting drill
+  remediation: Prepare a filled-in report template and the reporting contacts, then time one tabletop drill from detection to a report ready to send.
+  severity: high
+  effort_hours: 6
+- id: ir_72h_breach
+  area: incident_response
+  text: Can you prepare a detailed personal data breach report, and tell affected people, within 72 hours?
+  action: Prepare the 72-hour personal data breach process
+  remediation: Draft the detailed report and the notice to affected people, decide who approves them, and rehearse once with sample data.
+  severity: high
+  effort_hours: 8
+- id: backup_immutable
+  area: incident_response
+  text: Are backups of critical systems immutable and kept in a separate account or offline?
+  action: Keep an immutable backup copy outside the production account
+  remediation: Turn on object lock or a vault lock, and copy backups to an account that production administrators cannot change.
+  severity: critical
+  effort_hours: 16
+- id: backup_restore_test
+  area: incident_response
+  text: Has a restore been tested, and the result recorded, in the last 6 months?
+  action: Run and record a restore test
+  remediation: Restore one critical system into an isolated environment, and record the date, the time taken and any problems.
+  severity: high
+  effort_hours: 8
+- id: ntp_sync
+  area: logging
+  text: Do all systems sync time to an authoritative source (for India, NIC or NPL, or a source traceable to them)?
+  action: Sync clocks to an authoritative time source
+  remediation: List the time source of every platform, point servers you manage to the chosen source, and record how provider-managed clocks are kept in step.
+  severity: medium
+  effort_hours: 4
+- id: log_central
+  area: logging
+  text: Are audit logs from every platform collected in one place that workload administrators cannot change?
+  action: Collect audit logs in one protected place
+  remediation: Send cloud, identity and SaaS audit logs to a separate logging account with write-once storage.
+  severity: high
+  effort_hours: 16
+- id: log_retention_region
+  area: logging
+  text: Is log retention set to your longest legal period, with copies stored in the country your rules require?
+  action: Set one log retention period and confirm where logs are stored
+  remediation: Use the retention target in this report, set it on every log store, and record the region of each store.
+  severity: high
+  effort_hours: 4
+- id: alert_triage
+  area: logging
+  text: Does a named person or team look at high-severity alerts within one working day?
+  action: Give security alerts an owner and a response time
+  remediation: Send high-severity alerts to one queue with a rota, and review missed alerts every month.
+  severity: medium
+  effort_hours: 6
+- id: mfa_universal
+  area: identity
+  text: Is MFA enforced for every person, including administrators and contractors?
+  action: Enforce MFA for every person
+  remediation: Enforce MFA at the identity provider, block sign-in methods that skip it, and use phishing-resistant MFA for administrators.
+  severity: critical
+  effort_hours: 8
+- id: mfa_exceptions
+  area: identity
+  text: Are break-glass, service and test accounts listed, protected and monitored?
+  action: Protect and monitor break-glass, service and test accounts
+  remediation: List each exception with an owner and an end date, protect break-glass accounts with hardware keys, and alert on every use.
+  severity: high
+  effort_hours: 6
+- id: access_review
+  area: identity
+  text: Is privileged access reviewed at least every quarter, with leavers removed within a day?
+  action: Start a quarterly privileged access review
+  remediation: Export privileged roles from each platform, have owners confirm or remove each one, and keep the signed-off list.
+  severity: high
+  effort_hours: 8
+- id: secret_rotation
+  area: devsecops_iac
+  text: Are secrets kept in a vault and rotated on a schedule?
+  action: Move secrets to a vault and rotate them
+  remediation: Find secrets in code and CI settings, move them to a managed vault, rotate anything that was exposed, and use short-lived credentials where you can.
+  severity: high
+  effort_hours: 16
+- id: iac_only_change
+  area: devsecops_iac
+  text: Do production infrastructure changes go only through reviewed code?
+  action: Make production changes only through reviewed code
+  remediation: Limit console write access in production, require review on the infrastructure repository, and alert on manual changes.
+  severity: medium
+  effort_hours: 24
+- id: image_patching
+  area: containers
+  text: Are container images scanned before release, and rebuilt when a critical fix is published?
+  action: Scan and rebuild container images on a schedule
+  remediation: Block releases that contain fixable critical vulnerabilities, and rebuild base images at least every month.
+  severity: high
+  effort_hours: 12
+- id: ai_data_egress
+  area: ai_workloads
+  text: Is there a policy on which data may be sent to AI models, and is it enforced?
+  action: Set and enforce a data policy for AI models
+  remediation: List the approved models and data classes, route model calls through one gateway, and block or mask personal data.
+  severity: high
+  effort_hours: 12
+- id: ai_access_review
+  area: ai_workloads
+  text: Is access to models, AI API keys and training data reviewed at least every quarter?
+  action: Review access to models and AI API keys
+  remediation: List every AI key and role, remove the unused ones, set spending limits, and give each key an owner.
+  severity: medium
+  effort_hours: 4
+- id: ai_guardrails
+  area: ai_workloads
+  text: Do AI apps and agents have input and output filters, limited tool permissions and activity logs?
+  action: Add guardrails and logs to AI apps and agents
+  remediation: Give agents only the tools they need, require human approval for risky actions, filter inputs and outputs, and log prompts and tool calls.
+  severity: high
+  effort_hours: 16
+- id: cost_owner
+  area: cost_governance
+  text: Does every cloud account have a named owner for spend and security, with budget alerts?
+  action: Name an owner and set a budget alert for every account
+  remediation: Record one owner per account or project, set budget and anomaly alerts, and review spend and security cost every month.
+  severity: medium
+  effort_hours: 4
+- id: tag_coverage
+  area: cost_governance
+  text: Do at least 90% of resources carry owner, environment and data-class tags?
+  action: Raise tag coverage to 90%
+  remediation: Agree on three required tags, enforce them in infrastructure code, and report untagged resources every month.
+  severity: low
+  effort_hours: 8
+- id: vendor_inventory
+  area: data
+  text: Is there a current list of vendors that handle your data, with signed data processing agreements?
+  action: Build the vendor and data processing agreement inventory
+  remediation: List each vendor, the data it handles, where it is stored, the agreement date and the next review date.
+  severity: medium
+  effort_hours: 12
+- id: audit_evidence
+  area: data
+  text: Is audit evidence stored in one access-controlled place, with dates and owners?
+  action: Set up one store for audit evidence
+  remediation: Create a restricted folder per control, save dated exports there, and name an owner for each.
+  severity: low
+  effort_hours: 6

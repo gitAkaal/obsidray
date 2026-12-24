@@ -1,0 +1,14 @@
+name: Idea
+description: A new scanner, compliance pack or improvement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do, and what stops you today?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Links
+      description: For a scanner, its output format. For a pack, the official text of the rules.

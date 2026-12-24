@@ -1,0 +1,61 @@
+# RBI has separate directions for each kind of regulated entity. The references here are to the
+# Commercial Banks directions; other entities should check the paragraph numbers in their own.
+id: india_rbi
+name: RBI technical readiness
+region: India
+version: "RBI/DoS/2026-27/410, 31 July 2026"
+reviewed: "2026-12-24"
+summary: >-
+  Technical checks for regulated banks and finance companies: audit logs, privileged access,
+  incident reporting and outsourced cloud services.
+sources:
+  - {title: "RBI Commercial Banks Cybersecurity Directions, 2026", url: "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13643&Mode=0"}
+retention:
+  # The directions ask for audit logs but give no number of days, so this is a planning value.
+  - days: 365
+    applies_to: Audit logs of critical systems
+    basis: assumption
+    source_ref: Paras 93-97 set no fixed period; edit this value to match your own policy
+clocks:
+  - name: Report the incident to RBI on DAKSH
+    hours: 6
+    trigger: Detecting the incident
+    source_ref: Para 182
+controls:
+  - id: audit-logs
+    title: Audit logs
+    summary: Access and changes on critical systems are logged and protected.
+    areas: [logging]
+    keywords: [log, logging, audit, trail, cloudtrail, actiontrail, retention]
+    questions: [log_central, log_retention_region]
+  - id: privileged-access
+    title: Privileged access
+    summary: Elevated rights are few, use MFA, and are logged and reviewed.
+    areas: [identity, containers]
+    keywords: [mfa, multi factor, admin, administrator, root, privileged, privilege, owner]
+    questions: [mfa_universal, mfa_exceptions, access_review]
+  - id: credentials
+    title: Credentials and tokens
+    summary: Keys, passwords and tokens are protected and changed.
+    areas: [identity, devsecops_iac, data]
+    keywords: [password, access key, secret, credential, token, rotation, rotate]
+    questions: [secret_rotation]
+  - id: crypto
+    title: Strong encryption
+    summary: Data is encrypted at rest and in transit with current algorithms.
+    areas: [data, network, devsecops_iac]
+    keywords: [encrypt, encrypted, encryption, tls, ssl, https, kms, cmk]
+  - id: report-6h
+    title: Six-hour incident report
+    summary: The team can report to RBI within six hours and has practised it.
+    questions: [ir_6h_drill, ir_playbook]
+  - id: third-party
+    title: Outsourced and cloud services
+    summary: Vendors are assessed before use and checked again over time.
+    questions: [vendor_inventory, audit_evidence]
+  - id: recovery
+    title: Backup and recovery
+    summary: Recovery is planned, protected and tested.
+    areas: [incident_response, data]
+    keywords: [backup, recovery, snapshot, versioning]
+    questions: [backup_immutable, backup_restore_test]

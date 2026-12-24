@@ -1,0 +1,80 @@
+{# Each mark carries its tooltip as a <title>: line 1 is the value, line 2 the label. #}
+{% macro number(score) %}{{ "n/a" if score is none else "%.1f"|format(score) }}{% endmacro %}
+
+{% macro percent(share) %}{{ "n/a" if share is none else "{:.0%}".format(share) }}{% endmacro %}
+
+{% macro maturity_bars(areas) %}
+{% set left, unit, row = 230, 100, 32 %}
+{% set bottom = areas|length * row + 4 %}
+<svg class="chart bars" viewBox="0 0 780 {{ bottom + 24 }}" role="group" aria-label="Maturity by area, 0 to 5">
+  {% for tick in range(6) %}
+  <line class="{{ 'grid' if tick else 'axis' }}" x1="{{ left + tick * unit }}" x2="{{ left + tick * unit }}" y1="0" y2="{{ bottom }}"/>
+  <text class="tick" x="{{ left + tick * unit }}" y="{{ bottom + 17 }}" text-anchor="middle">{{ tick }}</text>
+  {% endfor %}
+  {% for area in areas %}
+  {% set y = loop.index0 * row + 7 %}
+  {% set width = (area.score or 0) * unit %}
+  {% set round = [4, width]|min %}
+  <g class="mark">
+    <title>{{ number(area.score) }} {{ area.level }}
+{{ area.label }}, {{ area.confidence or "no" }} confidence</title>
+    <rect class="hit" x="0" y="{{ y - 7 }}" width="780" height="{{ row }}"/>
+    <text class="label" x="{{ left - 12 }}" y="{{ y + 14 }}" text-anchor="end">{{ area.label }}</text>
+    {% if width %}
+    <path class="bar" d="M{{ left }} {{ y }}h{{ width - round }}q{{ round }} 0 {{ round }} {{ round }}v{{ 18 - 2 * round }}q0 {{ round }} -{{ round }} {{ round }}h-{{ width - round }}z"/>
+    {% endif %}
+    <text class="value" x="{{ left + width + 8 }}" y="{{ y + 14 }}">{{ "No data" if area.score is none else number(area.score) }}</text>
+  </g>
+  {% endfor %}
+</svg>
+{% endmacro %}
+
+{% macro heatmap(platforms, areas, platform_labels) %}
+{% set left, top, cell, row = 140, 56, 84, 36 %}
+<svg class="chart heat" viewBox="0 0 {{ left + areas|length * cell }} {{ top + platforms|length * row }}" role="group" aria-label="Maturity by platform and area, 0 to 5">
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line class="hatch" x1="0" x2="0" y1="0" y2="6"/>
+    </pattern>
+  </defs>
+  {% for area in areas %}
+  {% set lines = (area.label|wordwrap(14)).split("\n") %}
+  {% set x = left + loop.index0 * cell + cell / 2 %}
+  <text class="tick" text-anchor="middle">
+    {% for line in lines %}
+    <tspan x="{{ x }}" y="{{ top - 8 - (loop.length - loop.index) * 14 }}">{{ line }}</tspan>
+    {% endfor %}
+  </text>
+  {% endfor %}
+  {% for platform in platforms %}
+  {% set y = top + loop.index0 * row %}
+  <text class="label" x="{{ left - 12 }}" y="{{ y + 22 }}" text-anchor="end">{{ platform_labels[platform.platform] }}</text>
+  {% for area in areas %}
+  {% set score = platform.areas.get(area.area) %}
+  {% set x = left + loop.index0 * cell %}
+  <g class="mark {{ 'none' if score is none else 'h%d'|format(score|round(1)) }}">
+    <title>{{ "No data" if score is none else number(score) ~ " of 5" }}
+{{ platform_labels[platform.platform] }}, {{ area.label }}</title>
+    <rect class="cell" x="{{ x + 1 }}" y="{{ y + 1 }}" width="{{ cell - 2 }}" height="{{ row - 2 }}" rx="3"/>
+    <text x="{{ x + cell / 2 }}" y="{{ y + 22 }}" text-anchor="middle">{{ "–" if score is none else number(score) }}</text>
+  </g>
+  {% endfor %}
+  {% endfor %}
+</svg>
+{% endmacro %}
+
+{% macro badge(name) %}
+{% set tone, icon, label = {
+  "critical": ("critical", "!", "Critical"),
+  "high": ("serious", "▲", "High"),
+  "medium": ("warning", "●", "Medium"),
+  "low": ("neutral", "▽", "Low"),
+  "info": ("neutral", "i", "Info"),
+  "ready": ("good", "✓", "Ready"),
+  "partial": ("warning", "◐", "Partial"),
+  "gap": ("critical", "✕", "Gap"),
+  "needs_evidence": ("serious", "?", "Needs evidence"),
+  "no_data": ("neutral", "–", "No data"),
+}[name] %}
+<span class="badge"><span class="icon {{ tone }}" aria-hidden="true">{{ icon }}</span>{{ label }}</span>
+{%- endmacro %}

@@ -1,0 +1,17 @@
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+
+# Reports and answers can hold real account data: never commit them.
+/demo-out/
+/out/
+/cloudrung-out/
+/answers.yaml
+
+# Local working notes and the internal review.
+/PHASES.md
+/docs/review/

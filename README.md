@@ -1,0 +1,216 @@
+<p align="center"><img src="docs/logo.svg" alt="cloudrung logo" width="120"></p>
+
+# cloudrung
+
+**Turn the security scanner reports you already have into a maturity score, a ranked
+fix-next roadmap and compliance readiness views. Fully offline.**
+
+Scanners give you thousands of findings. cloudrung reads their output and answers three
+questions: how mature are we, what do we fix first, and how ready are we for the rules that
+apply to us?
+
+- **One view of everything**: AWS, Azure, Google Cloud, Oracle Cloud, Alibaba Cloud,
+  Kubernetes, Microsoft 365, Google Workspace, infrastructure as code and AI workloads.
+- **Explained scores**: every roadmap item shows how its priority was worked out.
+- **Global first**: ISO 27001 and SOC 2 reference packs, plus regional packs. India
+  (CERT-In, DPDP, RBI) comes first; a new region is one YAML file.
+- **Private**: no network calls, no account, no telemetry. The report is one HTML file that
+  opens without internet.
+
+> Technical readiness guidance only — not legal advice, audit certification, or a substitute
+> for a qualified assessor.
+
+![A cloudrung report on made-up data: overall maturity 2.7 of 5, with a score for each area](docs/report.jpg)
+
+**Who it is for:** the person who runs the scanners in a small or mid-size team and has to
+decide what gets fixed next, or explain progress to a manager or auditor.
+
+**Early version:** so far it is tested with made-up files in each scanner's format, not with
+real exports. Compare the totals in your first report with your scanner's own, and
+report any difference as an issue.
+
+## Quick start
+
+You need Python 3.11 or later. The commands are tested on Linux; on Windows, use WSL.
+cloudrung is not on PyPI yet, so install it from a copy of this repository. Run this in its
+folder:
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+pip install .
+cloudrung demo
+```
+
+Open `demo-out/report.html` in a browser. The demo uses made-up data, and its scanner files are
+in `demo-out/inputs` if you want to see what goes in.
+
+## Use your own reports
+
+1. Run your scanners as usual and put the JSON, JS or CSV files in one folder.
+2. Answer the questionnaire for what scanners cannot see, such as incident drills and restore
+   tests. Use `cloudrung quiz` to answer in the terminal, or fill in a file:
+
+   ```bash
+   cloudrung init-answers
+   ```
+
+3. Build the report. This example uses the demo files as the reports folder:
+
+   ```bash
+   cloudrung build demo-out/inputs --answers answers.yaml --org "Example Ltd" --out out
+   ```
+
+Reports and answers describe your weak points. Keep them out of git and share them as
+confidential.
+
+## What you get
+
+| File | Use |
+|---|---|
+| `report.html` | The full report, for people |
+| `roadmap.json` | The ranked roadmap, for other tools |
+| `actions.csv` | One row per action, to import into an issue tracker |
+
+`report.html` has these sections:
+
+| Section | Shows |
+|---|---|
+| Global maturity | Overall score from 0 to 5 |
+| Maturity by area | Identity, data, network, logging, incident response, DevSecOps, containers, AI, cost |
+| Maturity by platform and area | Where each platform is weak |
+| Roadmap | Actions in order, with severity, effort and the reason for the rank |
+| Compliance readiness | Each pack's controls and the evidence behind them |
+| Log retention and reporting clocks | The longest log retention needed and the incident deadlines, by region |
+| Questionnaire answers | What was answered |
+| Data quality | What was guessed, and how many records could not be read |
+
+## Scanner support
+
+cloudrung recognises the format by itself. Use `--format` with the name to force one.
+
+| Name | Reads | Note |
+|---|---|---|
+| `prowler` | Prowler OCSF JSON, and the older native JSON | The older format has not been checked against a real file yet |
+| `trivy` | Trivy JSON: config, image, filesystem, repository, Kubernetes | Add `--include-non-failures` to your Trivy command. Without it Trivy leaves out passed checks and the score looks too low |
+| `maester` | Maester, ScubaGear and ScubaGoggles JSON | Checks your licence does not cover are left out of the score |
+| `scoutsuite` | ScoutSuite results, JS or JSON | |
+| `generic` | CSV or JSON in the schema below | For any other tool or a manual review |
+
+### Generic schema
+
+Use a CSV file with a header row, or JSON like this:
+
+```json
+{
+  "schema": "cloudrung/v1",
+  "findings": [
+    {
+      "platform": "aws",
+      "check_id": "backup_vault_locked",
+      "title": "Backup vault is locked",
+      "status": "fail",
+      "severity": "high",
+      "area": "data"
+    }
+  ]
+}
+```
+
+| Field | Values |
+|---|---|
+| `platform` (required) | `aws`, `azure`, `gcp`, `oci`, `alibaba`, `kubernetes`, `m365`, `google_workspace`, `iac`, `ai` |
+| `check_id`, `title` (required) | Text. Rows with the same platform and check become one action |
+| `status` (required) | `pass`, `fail`, `manual`, `not_applicable_license` |
+| `severity` | `critical`, `high`, `medium` (default), `low`, `info` |
+| `area` | `identity`, `data`, `network`, `logging`, `incident_response`, `devsecops_iac`, `containers`, `ai_workloads`, `cost_governance`. Guessed from the text when empty |
+| `exposure` | `internet`, `internal`, `unknown` |
+| `environment` | `prod`, `staging`, `dev`, `unknown` |
+| `control_tags` | A list in JSON; separated by `;` in CSV |
+| `effort_hours` | Number of hours to fix |
+| `source`, `service`, `account`, `region`, `resource_id`, `description`, `remediation` | Text |
+
+## Commands
+
+| Command | Does |
+|---|---|
+| `cloudrung demo` | Builds a report from made-up data. `--out` sets the folder (default `demo-out`) |
+| `cloudrung build` | Builds a report from your files. `cloudrung scan` is the same command |
+| `cloudrung init-answers` | Writes a blank answers file. `--out` or `-o` sets the file (default `answers.yaml`), `--force` overwrites |
+| `cloudrung quiz` | Asks the questions in the terminal. Same options as `init-answers` |
+| `cloudrung list-packs` | Lists the compliance packs |
+| `cloudrung list-adapters` | Lists the scanner formats |
+
+Options for `build`:
+
+| Option | Meaning |
+|---|---|
+| `PATHS`, `--input`, `-i` | Scanner files or folders. `-i` can be repeated |
+| `--answers` | Questionnaire answers file. Works without scanner files too |
+| `--packs` | `all` (default), `none`, or ids such as `iso27001_ref,india_dpdp` |
+| `--out` | Output folder (default `cloudrung-out`) |
+| `--org` | Organisation name in the report |
+| `--format` | Read every input with this adapter |
+| `--config` | Overrides file, see below |
+| `--weights` | Your own copy of `src/cloudrung/data/scoring_weights.yaml` |
+| `--fail-below` | Exit with code 3 when the maturity is lower, for CI. Input errors exit with code 1 |
+
+Set your own effort or area for a check with an overrides file:
+
+```yaml
+effort_hours:
+  iam_root_mfa_enabled: 1
+areas:
+  my_custom_check: network
+```
+
+## How scoring works
+
+- **Area score**: scanner results count for 60% and the questionnaire for 40%.
+- **Priority**: severity × exposure × environment × compliance reach × area gap × affected
+  resources, divided by the square root of the effort hours. Serious, exposed and widespread
+  problems come first, and quick fixes move up a little.
+
+All the numbers are in `scoring_weights.yaml`.
+
+## Large exports
+
+A generated Prowler export of 50,000 findings (187 MB) takes about 3 seconds and 550 MB of memory
+on a laptop. Time and memory grow with the size of the export.
+
+## Compliance packs
+
+| Id | Region | Covers |
+|---|---|---|
+| `iso27001_ref` | Global | ISO 27001 reference |
+| `soc2_ref` | Global | SOC 2 reference |
+| `india_certin` | India | CERT-In directions |
+| `india_dpdp` | India | Digital Personal Data Protection Act and Rules |
+| `india_rbi` | India | RBI technical expectations |
+
+Readiness is the share of assessed controls that are ready; a partly ready control counts as half.
+It is not a compliance result.
+Please read these limits before you rely on a pack:
+
+- **DPDP**: the main duties are expected to apply from mid-May 2027. The start date of the log
+  rule, 8(3), is not confirmed.
+- **RBI**: RBI sets no single number of days for keeping logs. The 365 days here is our
+  assumption, and the report marks it as one.
+- **ISO 27001 and SOC 2**: the packs use our own wording and hold no text from the standards.
+  You need the originals for an audit.
+
+## Roadmap
+
+- More regions, such as EU NIS2 and US HIPAA
+- Check every scanner format against real exports
+- Compare two reports to show progress
+- Publish on PyPI
+
+To see how cloudrung works inside, with diagrams, read [docs/architecture.md](docs/architecture.md).
+To add a scanner or a pack, see [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[code of conduct](CODE_OF_CONDUCT.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md). To report a security
+problem, see [SECURITY.md](SECURITY.md).
+
+## Licence
+
+[Apache 2.0](LICENSE). See [NOTICE](NOTICE) for the public works the model refers to.
