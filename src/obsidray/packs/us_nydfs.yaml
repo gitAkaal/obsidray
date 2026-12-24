@@ -1,0 +1,99 @@
+id: us_nydfs
+name: NYDFS Part 500 readiness
+region: US
+version: "23 NYCRR 500, Second Amendment (effective November 1, 2023)"
+reviewed: "2026-12-24"
+summary: New York Department of Financial Services cybersecurity requirements for the entities it regulates.
+sources:
+  - title: "DFS text of the Second Amendment to 23 NYCRR 500 (marked unofficial)"
+    url: "https://www.dfs.ny.gov/system/files/documents/2023/12/rf23_nycrr_part_500_amend02_20231101.pdf"
+  - title: "DFS cybersecurity requirements page"
+    url: "https://www.dfs.ny.gov/cybersecurity/requirements"
+# Exemptions in 500.19 remove some or all requirements, including audit trails under 500.6, for
+# some entities. The annual certification due April 15 (500.17(b)) is a date, so it is not a clock.
+retention:
+  - days: 1825
+    applies_to: Records that can reconstruct material financial transactions
+    basis: rule
+    source_ref: 23 NYCRR 500.6(a)(1) and (b)
+  - days: 1095
+    applies_to: Audit trails to detect and respond to cybersecurity events
+    basis: rule
+    source_ref: 23 NYCRR 500.6(a)(2) and (b)
+  - days: 1825
+    applies_to: Records supporting the annual certification or acknowledgment
+    basis: rule
+    source_ref: 23 NYCRR 500.17(b)(3)
+clocks:
+  - name: Notify the superintendent of a cybersecurity incident
+    hours: 72
+    trigger: Determining that a cybersecurity incident has occurred at the covered entity, its affiliates, or a third-party service provider
+    source_ref: 23 NYCRR 500.17(a)(1)
+  - name: Notify the superintendent of an extortion payment
+    hours: 24
+    trigger: Making an extortion payment in connection with a cybersecurity event
+    source_ref: 23 NYCRR 500.17(c)(1)
+  - name: Explain the extortion payment in writing (30 days)
+    hours: 720
+    trigger: Making the extortion payment
+    source_ref: 23 NYCRR 500.17(c)(2)
+controls:
+  - id: program-governance
+    title: Programme, policy and risk assessment
+    summary: Keep a risk-based cybersecurity programme and written policy, led by a CISO and reassessed yearly. 500.2 to 500.4 and 500.9.
+    areas: [cost_governance]
+    keywords: [policy, owner, governance, audit manager, config rule]
+    questions: [audit_evidence]
+  - id: vulnerability-management
+    title: Vulnerability management
+    summary: Test for weaknesses, scan, and fix them in order of risk. 500.5 and 500.8.
+    areas: [containers, devsecops_iac, network]
+    keywords: [cve, vulnerability, vulnerabilities, vulnerable, patch, scan, scanning, outdated, version]
+    questions: [image_patching]
+  - id: audit-trail
+    title: Audit trails
+    summary: Keep records that can rebuild material transactions and audit trails that show cybersecurity events. 500.6.
+    areas: [logging]
+    keywords: [log, logging, audit, trail, cloudtrail, actiontrail, flow log]
+    questions: [log_central, log_retention_region]
+  - id: access-privileges
+    title: Access privileges
+    summary: Give the least access needed, limit privileged accounts, review yearly and remove access promptly. 500.7.
+    areas: [identity]
+    keywords: [admin, administrator, privilege, privileged, wildcard, role, owner, unused, inactive, stale, access key]
+    questions: [access_review, secret_rotation]
+  - id: mfa
+    title: Multi-factor authentication
+    summary: Require multi-factor authentication for anyone accessing any information system, with narrower duties for limited-exempt entities. 500.12.
+    areas: [identity]
+    keywords: [mfa, multi factor, 2sv, 2 step, phishing resistant, legacy authentication]
+    questions: [mfa_universal, mfa_exceptions]
+  - id: third-party
+    title: Third-party service providers
+    summary: Set and apply a security policy for providers that can access systems or nonpublic information. 500.11.
+    areas: [identity, data]
+    keywords: [third party, external, cross account, vendor]
+    questions: [vendor_inventory]
+  - id: assets-disposal
+    title: Asset inventory and data disposal
+    summary: Keep an asset inventory and securely dispose of nonpublic information no longer needed. 500.13.
+    areas: [data, cost_governance]
+    keywords: [inventory, untagged, unused, orphan, unattached, lifecycle]
+    questions: [vendor_inventory]
+  - id: monitoring
+    title: Monitoring and training
+    summary: Monitor user activity, guard against malicious code and train staff; larger (class A) companies also need endpoint detection and central log alerting. 500.14.
+    areas: [logging, incident_response]
+    keywords: [alert, alarm, detector, guardduty, threat, monitoring, defender, malware]
+    questions: [alert_triage]
+  - id: encryption
+    title: Encryption of nonpublic information
+    summary: Encrypt nonpublic information at rest and in transit over external networks. 500.15.
+    areas: [data, network]
+    keywords: [encrypt, encrypted, encryption, tls, ssl, https, kms, cmk, key]
+  - id: incident-recovery
+    title: Incident response, continuity and backups
+    summary: Keep and test incident response and recovery plans, including restores, and protect backups from tampering. 500.16.
+    areas: [incident_response, data]
+    keywords: [incident, backup, recovery, snapshot, versioning]
+    questions: [ir_playbook, ir_72h_breach, backup_immutable, backup_restore_test]

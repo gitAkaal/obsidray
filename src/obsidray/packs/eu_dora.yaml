@@ -1,0 +1,93 @@
+id: eu_dora
+name: DORA readiness
+region: EU
+version: "Regulation (EU) 2022/2554, with Delegated Regulation (EU) 2025/301 for reporting times"
+reviewed: "2026-12-24"
+summary: Digital operational resilience for EU financial entities. For those that are also NIS2 essential or important entities, DORA is the sector-specific act (Article 1(2)).
+sources:
+  - title: "Regulation (EU) 2022/2554 (DORA) on EUR-Lex"
+    url: "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022R2554"
+  - title: "Delegated Regulation (EU) 2025/301 (incident report content and time limits)"
+    url: "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32025R0301"
+  - title: "Delegated Regulation (EU) 2024/1774 (ICT risk management standards)"
+    url: "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1774"
+# No log retention period is set here: Article 12 of Delegated Regulation (EU) 2024/1774 leaves it
+# to each entity, based on its objectives, the reason for logging and its ICT risk assessment.
+# Article 5(4) to 5(6) of 2025/301 moves some weekend and holiday deadlines, with exceptions.
+clocks:
+  - name: Send the initial notification of a major incident
+    hours: 4
+    trigger: Classifying the ICT-related incident as major
+    source_ref: Delegated Regulation (EU) 2025/301, Article 5(1)(a)
+  - name: Latest time for the initial notification
+    hours: 24
+    trigger: Becoming aware of the ICT-related incident (if classed as major within that time)
+    source_ref: Delegated Regulation (EU) 2025/301, Article 5(1)(a) and 5(2)
+  - name: Send the intermediate report
+    hours: 72
+    trigger: Submitting the initial notification
+    source_ref: Delegated Regulation (EU) 2025/301, Article 5(1)(b)
+  - name: Send the final report (one month, shown here as 30 days)
+    hours: 720
+    trigger: Submitting the intermediate report, or the latest updated one
+    source_ref: Delegated Regulation (EU) 2025/301, Article 5(1)(c)
+controls:
+  - id: governance
+    title: Management ownership of ICT risk
+    summary: The management body approves, oversees and answers for the ICT risk framework, which is reviewed and audited. Articles 5 and 6.
+    areas: [cost_governance]
+    keywords: [policy, owner, governance, audit manager, config rule]
+    questions: [audit_evidence]
+  - id: asset-inventory
+    title: Know your ICT assets
+    summary: Identify and keep up to date the ICT assets, business functions and dependencies. Article 8.
+    areas: [cost_governance, identity]
+    keywords: [inventory, untagged, unused, idle, orphan, unattached]
+    questions: [vendor_inventory]
+  - id: protection-access
+    title: Access control and strong authentication
+    summary: Limit access to what is needed and use strong authentication. Article 9(4)(c) and (d).
+    areas: [identity]
+    keywords: [mfa, multi factor, admin, administrator, privilege, privileged, wildcard, role, unused, inactive, access key]
+    questions: [mfa_universal, access_review, secret_rotation]
+  - id: protection-data-network
+    title: Protect data and networks
+    summary: Secure data at rest and in transit and separate networks so an incident can be contained. Article 9(2) to 9(4).
+    areas: [data, network]
+    keywords: [encrypt, encrypted, encryption, tls, ssl, https, kms, key, public, internet, firewall, security group, nsg, ssh, rdp, port]
+  - id: change-patching
+    title: Controlled changes and patching
+    summary: Manage ICT changes in a recorded, approved way and keep patches and updates current. Article 9(4)(e) and (f).
+    areas: [devsecops_iac, containers]
+    keywords: [cve, vulnerability, vulnerabilities, vulnerable, patch, outdated, version, image, terraform]
+    questions: [image_patching, iac_only_change]
+  - id: detection-logging
+    title: Detect and log anomalies
+    summary: Detect unusual activity quickly, with logging that has a set retention period and synchronised clocks. Article 10, and Article 12 of Delegated Regulation (EU) 2024/1774.
+    areas: [logging, incident_response]
+    keywords: [log, logging, audit, trail, cloudtrail, actiontrail, flow log, alert, alarm, detector, guardduty, monitoring, defender]
+    questions: [log_central, ntp_sync, alert_triage]
+  - id: incident-process
+    title: Incident management and reporting
+    summary: Record, classify and escalate ICT incidents, report major ones and tell affected clients. Articles 17 to 19.
+    areas: [incident_response]
+    keywords: [incident, threat]
+    questions: [ir_playbook, alert_triage]
+  - id: backup-recovery
+    title: Response, backup and recovery
+    summary: Keep tested continuity and recovery plans, and backups that can be restored on separated systems. Articles 11 and 12.
+    areas: [data]
+    keywords: [backup, recovery, snapshot, versioning, replication]
+    questions: [backup_immutable, backup_restore_test]
+  - id: resilience-testing
+    title: Test operational resilience
+    summary: Run a risk-based testing programme, testing systems behind critical functions at least yearly (microenterprises excepted). Articles 24 and 25.
+    areas: [devsecops_iac, network]
+    keywords: [scan, scanning, penetration, test]
+    questions: [audit_evidence]
+  - id: third-party
+    title: ICT third-party risk
+    summary: Manage provider risk, keep a register of ICT service contracts and include the required contract terms. Articles 28 to 30.
+    areas: [cost_governance, identity]
+    keywords: [third party, external, cross account, vendor]
+    questions: [vendor_inventory]
