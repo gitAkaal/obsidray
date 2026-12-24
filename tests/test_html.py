@@ -52,6 +52,20 @@ def test_page_has_every_section_and_action(demo_page, tmp_path):
     assert links <= set(re.findall(r' id="([^"]+)"', demo_page))
 
 
+def test_region_shows_only_the_tables_it_has_rows_for(demo_page):
+    section = demo_page.split('id="h-regions"')[1].split("</section>")[0]
+    blocks = {block.split("</h3>")[0]: block for block in section.split("<h3>")[1:]}
+    assert {
+        region: ("Keep logs for" in block, "Clock starts" in block, block.count("<table>"))
+        for region, block in blocks.items()
+    } == {
+        "Global": (True, False, 1),
+        "EU": (False, True, 1),
+        "India": (True, True, 2),
+        "US": (True, True, 2),
+    }
+
+
 def test_scanner_text_is_escaped(tmp_path, monkeypatch):
     row = {
         "platform": "aws",

@@ -80,6 +80,28 @@ class ImagePackage(Strict):
     title: str
 
 
+class CheckovCheck(Strict):
+    id: str
+    kind: str
+    file: str
+    lines: tuple[int, int]
+    resource: str
+    title: str
+    status: Literal["passed", "failed", "skipped"]
+    severity: str | None = None
+
+
+class HubControl(Strict):
+    id: str
+    resource: str
+    title: str
+    severity: str
+    fix: str
+    passed: int
+    failed: int
+    tags: tuple[str, ...] = ()
+
+
 class Catalog(Strict):
     prowler: tuple[ProwlerScan, ...]
     maester: tuple[MaesterTest, ...]
@@ -87,6 +109,8 @@ class Catalog(Strict):
     scoutsuite: tuple[ScoutRule, ...]
     trivy_iac: tuple[IacRule, ...]
     trivy_image: tuple[ImagePackage, ...]
+    checkov: tuple[CheckovCheck, ...]
+    securityhub: tuple[HubControl, ...]
     generic: dict[str, tuple[dict[str, str], ...]]
     answers: dict[str, Answer]
 
@@ -101,6 +125,8 @@ def write_demo(out: Path) -> BuildOptions:
         "scubagoggles": _scubagoggles(catalog.scubagoggles),
         "trivy-iac": _trivy_iac(catalog.trivy_iac),
         "trivy-image": _trivy_image(catalog.trivy_image),
+        "checkov": _checkov(catalog.checkov),
+        "securityhub": _securityhub(catalog.securityhub),
     }
     inputs = [_write(folder / f"{name}.json", _json(data)) for name, data in documents.items()]
     scout = f"scoutsuite_results =\n{_json(_scoutsuite(catalog.scoutsuite))}"
@@ -263,3 +289,72 @@ def _trivy_image(packages: tuple[ImagePackage, ...]) -> dict[str, Any]:
 
 def _trivy(name: str, kind: str, results: list[dict[str, Any]]) -> dict[str, Any]:
     return {"SchemaVersion": 2, "ArtifactName": name, "ArtifactType": kind, "Results": results}
+
+
+def _checkov(checks: tuple[CheckovCheck, ...]) -> list[dict[str, Any]]:
+    """One report per file type, as Checkov writes when it finds more than one."""
+    kinds: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    for check in checks:
+        empty = {"passed_checks": [], "failed_checks": [], "skipped_checks": []}
+        kinds.setdefault(check.kind, empty)[f"{check.status}_checks"].append(
+            {
+                "check_id": check.id,
+                "check_name": check.title,
+                "check_result": {"result": check.status.upper()},
+                "file_path": check.file,
+                "file_line_range": check.lines,
+                "resource": check.resource,
+                "severity": check.severity,
+                "guideline": f"https://docs.example/checkov/{check.id}",
+            }
+        )
+    return [
+        {
+            "check_type": kind,
+            "results": results | {"parsing_errors": []},
+            "summary": {name.removesuffix("_checks"): len(found) for name, found in results.items()}
+            | {"checkov_version": "3.0.0"},
+        }
+        for kind, results in kinds.items()
+    ]
+
+
+def _securityhub(controls: tuple[HubControl, ...]) -> dict[str, Any]:
+    return {
+        "Findings": [
+            _hub_finding(control, status, number)
+            for control in controls
+            for status, count in (("FAILED", control.failed), ("PASSED", control.passed))
+            for number in range(1, count + 1)
+        ]
+    }
+
+
+def _hub_finding(
+    control: HubControl, status: Literal["PASSED", "FAILED"], number: int
+) -> dict[str, Any]:
+    region, account = "ap-south-1", "111122223333"
+    service = control.id.partition(".")[0].lower()
+    resource = f"arn:aws:{service}:{region}:{account}:demo-{status.lower()}-{number:03d}"
+    return {
+        "SchemaVersion": "2018-10-08",
+        "Id": f"{resource}/{control.id}",
+        "ProductArn": f"arn:aws:securityhub:{region}::product/aws/securityhub",
+        "ProductName": "Security Hub",
+        "GeneratorId": f"security-control/{control.id}",
+        "AwsAccountId": account,
+        "Region": region,
+        "Types": ["Software and Configuration Checks/Industry and Regulatory Standards"],
+        "Severity": {"Label": control.severity if status == "FAILED" else "INFORMATIONAL"},
+        "Title": control.title,
+        "Description": control.title,
+        "Remediation": {"Recommendation": {"Text": control.fix}},
+        "Resources": [{"Type": control.resource, "Id": resource, "Region": region}],
+        "Compliance": {
+            "Status": status,
+            "SecurityControlId": control.id,
+            "RelatedRequirements": control.tags,
+        },
+        "Workflow": {"Status": "NEW" if status == "FAILED" else "RESOLVED"},
+        "RecordState": "ACTIVE",
+    }
