@@ -355,6 +355,200 @@ def test_generic_names_the_bad_row(change, message):
     assert reason.startswith(message)
 
 
+def checkov_check(**changes):
+    check = {
+        "check_id": "CKV_AWS_19",
+        "check_name": "Bucket is encrypted",
+        "file_path": "/main.tf",
+        "file_line_range": [3, 9],
+        "resource": "aws_s3_bucket.logs",
+        "severity": "HIGH",
+        "guideline": "https://docs.example/CKV_AWS_19",
+        "code_block": [[3, "password = EXAMPLE-SECRET"]],
+        "check_result": {"result": "FAILED", "evaluated_keys": ["EXAMPLE-SECRET"]},
+    }
+    return check | changes
+
+
+def checkov(kind="terraform", **results):
+    return {"check_type": kind, "results": {"passed_checks": []} | results}
+
+
+def test_checkov_statuses():
+    checks = {f"{status}_checks": [checkov_check()] for status in ("passed", "failed", "skipped")}
+    name, findings, warnings = parse(checkov(**checks))
+    assert (name, warnings) == ("checkov", [])
+    assert [f.status for f in findings] == ["pass", "fail", "manual"]
+    assert {(f.platform, f.area, f.severity) for f in findings} == {
+        ("iac", "devsecops_iac", "high")
+    }
+    assert findings[1].resource_id == "/main.tf:aws_s3_bucket.logs"
+    assert findings[1].description == "Found in /main.tf, lines 3-9."
+    assert findings[1].remediation == "See https://docs.example/CKV_AWS_19"
+    assert findings[2].description.startswith("Skipped in Checkov. ")
+    assert "EXAMPLE-SECRET" not in "".join(f.model_dump_json() for f in findings)
+
+
+def test_checkov_reports_for_several_file_types():
+    kinds = ("dockerfile", "kubernetes", "helm", "kustomize")
+    name, findings, _ = parse([checkov(kind, failed_checks=[checkov_check()]) for kind in kinds])
+    assert (name, len(findings)) == ("checkov", 4)
+    assert {f.area for f in findings} == {"containers"}
+
+
+def test_checkov_without_severity_counts_as_medium_and_says_so_once():
+    checks = [checkov_check(severity=None, file_line_range=None, guideline=None)] * 2
+    _, findings, warnings = parse(checkov(failed_checks=checks))
+    assert [f.severity for f in findings] == ["medium", "medium"]
+    assert (findings[0].description, findings[0].remediation) == (
+        "Found in /main.tf, lines unknown.",
+        "",
+    )
+    assert warnings == ["Checkov gave no severity for some checks, so they count as medium."]
+
+
+def test_checkov_warns_about_quiet_runs_and_files_it_could_not_read():
+    results = {"failed_checks": [checkov_check()], "parsing_errors": ["/a.tf", "/b.tf"]}
+    _, _, [quiet, unread] = parse({"check_type": "terraform", "results": results})
+    assert "without --quiet" in quiet
+    assert unread == "Checkov could not read 2 terraform file(s)."
+
+
+def test_checkov_never_copies_a_secret_or_its_hash():
+    check = checkov_check(check_name="AWS Access Key", resource="EXAMPLE-HASH", file_path="/.env")
+    _, [finding], _ = parse(checkov("secrets", failed_checks=[check]))
+    assert (finding.title, finding.resource_id) == ("Secret in code: AWS Access Key", "/.env")
+    assert "EXAMPLE" not in finding.model_dump_json()
+
+
+def test_checkov_run_that_found_no_files():
+    counts = {"passed": 0, "failed": 0, "skipped": 0, "checkov_version": "3.0.0"}
+    assert parse(counts) == ("checkov", [], [])
+
+
+def hub(**changes):
+    record = {
+        "SchemaVersion": "2018-10-08",
+        "ProductArn": "arn:aws:securityhub:ap-south-1::product/aws/securityhub",
+        "ProductName": "Security Hub",
+        "GeneratorId": "security-control/KMS.4",
+        "AwsAccountId": "111122223333",
+        "Types": ["Software and Configuration Checks/Industry and Regulatory Standards"],
+        "Severity": {"Label": "HIGH"},
+        "Title": "KMS keys rotate every year",
+        "Description": "Checks the key.",
+        "Remediation": {"Recommendation": {"Text": "Turn on rotation.", "Url": "https://x.test"}},
+        "Resources": [{"Type": "AwsKmsKey", "Id": "key-1", "Tags": {"Environment": "production"}}],
+        "Compliance": {
+            "Status": "FAILED",
+            "SecurityControlId": "KMS.4",
+            "RelatedRequirements": ["PCI DSS v4.0.1/3.7.4"],
+        },
+        "Workflow": {"Status": "NEW"},
+        "RecordState": "ACTIVE",
+    }
+    return record | changes
+
+
+@pytest.mark.parametrize("wrap", [lambda r: {"Findings": r}, lambda r: {"findings": r}, list])
+def test_securityhub_control(wrap):
+    name, [finding], warnings = parse(wrap([hub()]))
+    assert (name, warnings) == ("securityhub", [])
+    assert (finding.platform, finding.area, finding.check_id) == ("aws", "data", "KMS.4")
+    assert (finding.status, finding.severity, finding.environment) == ("fail", "high", "prod")
+    assert (finding.account, finding.region) == ("111122223333", "ap-south-1")
+    assert finding.control_tags == ("PCI DSS v4.0.1/3.7.4",)
+    assert finding.remediation == "Turn on rotation. https://x.test"
+
+
+@pytest.mark.parametrize(
+    ("compliance", "workflow", "status", "note"),
+    [
+        ("PASSED", "RESOLVED", "pass", ""),
+        ("FAILED", "NOTIFIED", "fail", ""),
+        ("WARNING", "NEW", "manual", ""),
+        ("NOT_AVAILABLE", "NEW", "manual", ""),
+        ("FAILED", "SUPPRESSED", "manual", "Suppressed in Security Hub. "),
+        (None, "RESOLVED", "manual", "Marked resolved in Security Hub. "),
+        (None, "NEW", "fail", ""),
+    ],
+)
+def test_securityhub_status(compliance, workflow, status, note):
+    record = hub(Compliance={"Status": compliance}, Workflow={"Status": workflow})
+    _, [finding], _ = parse([record])
+    assert finding.status == status
+    assert finding.description.startswith(note or ("Checks" if compliance else "KMS"))
+
+
+@pytest.mark.parametrize(
+    ("status", "severity", "expected"),
+    [
+        ("PASSED", {"Label": "INFORMATIONAL"}, "medium"),
+        ("FAILED", {"Label": "INFORMATIONAL"}, "info"),
+        ("FAILED", None, "medium"),
+    ],
+)
+def test_securityhub_severity(status, severity, expected):
+    _, [finding], _ = parse([hub(Compliance={"Status": status}, Severity=severity)])
+    assert finding.severity == expected
+
+
+def test_securityhub_leaves_out_archived_findings_and_says_so_once():
+    archived = hub(RecordState="ARCHIVED")
+    _, findings, warnings = parse([archived, hub(), archived])
+    assert len(findings) == 1
+    assert warnings == ["Archived Security Hub findings are left out."]
+
+
+def test_securityhub_cis_rule_keeps_its_version():
+    rule = "cis-aws-foundations-benchmark/v/1.2.0/rule/1.3"
+    generator = f"arn:aws:securityhub:::ruleset/{rule}"
+    _, [finding], _ = parse([hub(GeneratorId=generator, Compliance={"Status": "FAILED"})])
+    assert finding.check_id == rule
+
+
+def test_securityhub_vulnerable_packages():
+    packages = [
+        {"Name": "openssl", "Version": "3.0", "FixedInVersion": "3.1"},
+        {"Name": "zlib", "Version": "1.2", "FixedInVersion": "NotAvailable"},
+    ]
+    record = hub(
+        Types=["Software and Configuration Checks/Vulnerabilities/CVE"],
+        Vulnerabilities=[{"Id": "CVE-1", "VulnerablePackages": packages}],
+        Resources=[
+            {"Type": "AwsEcrContainerImage", "Id": "a"},
+            {"Type": "AwsEc2Instance", "Id": "b"},
+        ],
+        Compliance=None,
+    )
+    _, findings, _ = parse([record])
+    assert [(f.resource_id, f.area) for f in findings] == [
+        ("a", "containers"),
+        ("a", "containers"),
+        ("b", "devsecops_iac"),
+        ("b", "devsecops_iac"),
+    ]
+    assert findings[0].description == "CVE-1 in openssl 3.0."
+    assert "3.1" in findings[0].remediation
+    assert "No fixed version" in findings[1].remediation
+
+
+@pytest.mark.parametrize(
+    ("kind", "area"),
+    [
+        ("TTPs/Discovery/PortScan", "incident_response"),
+        ("Sensitive Data Identifications/PII/CardNumber", "data"),
+    ],
+)
+def test_securityhub_detection(kind, area):
+    record = hub(ProductName="GuardDuty", Types=[kind], Title="Key-1 was used", Compliance=None)
+    _, [finding], _ = parse([record])
+    name = kind.split("/")[-1]
+    assert (finding.area, finding.status, finding.check_id) == (area, "fail", name)
+    assert finding.title == f"GuardDuty: {name}"
+    assert finding.description == "Key-1 was used. Checks the key."
+
+
 def test_a_bad_record_is_skipped_and_the_rest_is_read():
     good, bad = maester_test("Failed"), maester_test("Failed") | {"Title": None, "Name": None}
     scuba = [scuba_control("MS.AAD.1.1v1", "Fail"), {"Control ID": "MS.AAD.1.2v1"}]
@@ -368,6 +562,8 @@ def test_a_bad_record_is_skipped_and_the_rest_is_read():
         "scuba": {"MetaData": {}, "Results": {"AAD": [{"GroupName": "G", "Controls": scuba}]}},
         "scoutsuite": scout,
         "trivy": trivy("repository", terraform),
+        "checkov": checkov(failed_checks=[checkov_check(), checkov_check(check_name=None)]),
+        "securityhub": [hub(), hub(Resources=None)],
     }
     results = {name: skipped(data) for name, data in reports.items()}
     assert {name: (read, len(reasons)) for name, (read, reasons) in results.items()} == {
@@ -376,6 +572,8 @@ def test_a_bad_record_is_skipped_and_the_rest_is_read():
         "scuba": (1, 1),
         "scoutsuite": (3, 1),
         "trivy": (1, 1),
+        "checkov": (1, 1),
+        "securityhub": (1, 1),
     }
 
 

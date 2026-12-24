@@ -237,7 +237,16 @@ def test_retention_tie_names_the_written_rule_before_the_assumption():
 
 
 def test_regional_view_sorts_deadlines_and_skips_packs_without_any():
-    [india] = regional_views(select_packs("all"))
-    assert india.region == "India"
-    assert [clock.hours for clock in india.clocks] == [6, 6, 72]
+    views = {
+        view.region: (view.retention and view.retention.target_days, [c.hours for c in view.clocks])
+        for view in regional_views(select_packs("all"))
+    }
+    assert views == {
+        "Global": (365, []),
+        "EU": (None, [24, 72, 720]),
+        "India": (365, [6, 6, 72]),
+        "US": (2192, [1440, 1440, 1440]),
+    }
+    assert list(views) == ["Global", "EU", "India", "US"]
+    assert regional_views(select_packs("soc2_ref")) == ()
     assert harmonize(select_packs("soc2_ref")) is None

@@ -30,9 +30,9 @@ A Prowler file, `inputs/prowler-aws.json`, says that the S3 bucket `s3-fail-001`
 | 2. Translate | The adapter and `Classifier` turn the record into a `Finding`. | Status fail, severity critical, exposure internet, environment prod, area data, effort 3 hours |
 | 3. Group | All results for the same check go together. | `s3_bucket_public_access`: 87 passed, 3 failed |
 | 4. Score | The check's pass share counts towards the data area. | Data area: 4.3 out of 5, "Managed" |
-| 5. Link to controls | Packs list the controls this check gives evidence for. | 5 controls |
-| 6. Prioritise | The three failures become one roadmap item. | Priority 23.87 |
-| 7. Report | Items are sorted, highest priority first. | **Rank 1 of 56** in `report.html` |
+| 5. Link to controls | Packs list the controls this check gives evidence for. | 6 controls |
+| 6. Prioritise | The three failures become one roadmap item. | Priority 25.46 |
+| 7. Report | Items are sorted, highest priority first. | **Rank 2 of 63** in `report.html` |
 
 Where the values in step 2 come from:
 
@@ -42,13 +42,13 @@ Where the values in step 2 come from:
 - **Area** is data because `check_mapping.yaml` lists the service `s3` under data.
 - **Effort** is 3 hours because the same file gives 3 hours to checks with the word "public".
 
-The priority of 23.87 is worked out in [section 6](#6-how-the-score-and-the-priority-are-worked-out).
+The priority of 25.46 is worked out in [section 6](#6-how-the-score-and-the-priority-are-worked-out).
 
 ## 1. The big picture
 
 ```mermaid
 flowchart LR
-    scanners["Security scanners<br/>Prowler, Trivy, Maester,<br/>ScoutSuite, or a CSV/JSON file"]
+    scanners["Security scanners<br/>Prowler, Trivy, Maester,<br/>ScoutSuite, Checkov, Security Hub,<br/>or a CSV/JSON file"]
     user["You"]
 
     subgraph computer["Your computer, no network calls"]
@@ -326,14 +326,15 @@ The public bucket from the example:
 | Severity | critical | 10 |
 | Exposure | reachable from the internet | × 1.5 |
 | Environment | production | × 1.3 |
-| Controls | 1 + 0.1 for each of 5 controls (never more than 2) | × 1.5 |
+| Controls | 1 + 0.1 for each of 6 controls (never more than 2) | × 1.6 |
 | Area gap | 1 + 0.2 × (5 − 4.3) | × 1.14 |
 | Affected resources | 1 + 0.15 for each doubling; 3 buckets (never more than 2) | × 1.24 |
 | Effort | square root of 3 hours (never less than 0.5 hours) | ÷ 1.73 |
-| **Priority** | | **23.87** |
+| **Priority** | | **25.46** |
 
-Rank 2 in the demo is `iam_root_mfa_enabled`, with 23.24. It affects one account and is not marked
-as reachable from the internet, which is why it comes out just below. Effort is an estimate, so its
+Rank 1 in the demo is `iam_root_mfa_enabled`, with 27.6. It affects one account and is not marked
+as reachable from the internet, but it counts for more controls (9), its area scores lower (2.1) and
+it takes less time (2 hours), which is why it comes out just above. Effort is an estimate, so its
 square root is used: a quick fix moves up, but does not pass a serious problem only because it is
 quick. All these numbers are in `scoring_weights.yaml`, except the effort hours, which come from the
 scanner file or `check_mapping.yaml`.

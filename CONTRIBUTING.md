@@ -48,36 +48,31 @@ leaves out `Match`). `trivy.py` is a good adapter to start from.
 ## Add a compliance pack
 
 A pack is one YAML file in `src/obsidray/packs/`. No code changes. For example, a starting
-point for the EU NIS2 Directive, `src/obsidray/packs/eu_nis2.yaml`:
+point for the EU GDPR, `src/obsidray/packs/eu_gdpr.yaml`:
 
 ```yaml
-id: eu_nis2
-name: NIS2 readiness
+id: eu_gdpr
+name: GDPR readiness
 region: EU
-version: "Directive (EU) 2022/2555"
+version: "Regulation (EU) 2016/679"
 reviewed: "2026-12-24"
-summary: Access control, incident handling and reporting deadlines for essential and important entities.
+summary: Protection of personal data and breach reporting.
 sources:
-  - {title: "Directive (EU) 2022/2555", url: "https://eur-lex.europa.eu/eli/dir/2022/2555/oj"}
+  - {title: "Regulation (EU) 2016/679", url: "https://eur-lex.europa.eu/eli/reg/2016/679/oj"}
 clocks:
-  - name: Send the early warning
-    hours: 24
-    trigger: Becoming aware of a significant incident
-    source_ref: Article 23(4)(a)
-  - name: Send the incident notification
+  - name: Report the breach to the authority
     hours: 72
-    trigger: Becoming aware of a significant incident
-    source_ref: Article 23(4)(b)
+    trigger: Becoming aware of a personal data breach
+    source_ref: Article 33(1)
 controls:
-  - id: mfa
-    title: Multi-factor sign-in
-    summary: People sign in with more than a password.
-    areas: [identity]
-    keywords: [mfa, multi factor, 2sv]
-    questions: [mfa_universal]
-  - id: incident-handling
-    title: Incident handling
-    summary: The team has a written plan and notices incidents in time to report them.
+  - id: encryption
+    title: Encryption
+    summary: Stored personal data is encrypted.
+    areas: [data]
+    keywords: [encryption, encrypted, kms]
+  - id: breach-handling
+    title: Breach handling
+    summary: The team has a written plan and notices breaches in time to report them.
     questions: [ir_playbook, alert_triage]
 ```
 
