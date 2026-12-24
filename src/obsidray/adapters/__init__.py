@@ -4,6 +4,7 @@ from typing import Any
 
 from obsidray.adapters.base import Adapter
 from obsidray.adapters.checkov import CheckovAdapter
+from obsidray.adapters.defender import DefenderAdapter
 from obsidray.adapters.generic import GenericAdapter
 from obsidray.adapters.maester import MaesterAdapter
 from obsidray.adapters.prowler import ProwlerAdapter
@@ -20,6 +21,7 @@ ADAPTERS: dict[str, Adapter] = {
         ScoutSuiteAdapter(),
         CheckovAdapter(),
         SecurityHubAdapter(),
+        DefenderAdapter(),
         GenericAdapter(),
     )
 }
