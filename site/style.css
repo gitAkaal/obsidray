@@ -1,0 +1,126 @@
+:root {
+  --obsidian: #1b2230;
+  --slate: #4a5568;
+  --mist: #e6ebf1;
+  --steel: #b7c6da;
+  --amber: #dda341;
+  --cream: #f4e8c4;
+  --link: #1d4f91;
+  --display: Optima, Candara, "Noto Sans", sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--obsidian);
+  font: 1.0625rem/1.6 system-ui, "Segoe UI", sans-serif;
+  font-variant-numeric: lining-nums;
+}
+.wrap { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
+h1, h2 { margin: 0; font-family: var(--display); font-weight: 700; text-wrap: balance; }
+h1 { font-size: clamp(2.6rem, 6.4vw, 4.75rem); line-height: 1.02; letter-spacing: -.02em; }
+h2 { font-size: clamp(1.7rem, 3.2vw, 2.3rem); line-height: 1.15; }
+p { margin: 1rem 0 0; max-width: 62ch; }
+a { color: var(--link); text-underline-offset: .2em; }
+a:focus-visible, summary:focus-visible, pre:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+.hero a:focus-visible, footer a:focus-visible { outline-color: var(--amber); }
+dl, dd { margin: 0; }
+code { font: .92em/1.6 ui-monospace, Consolas, monospace; }
+img { display: block; max-width: 100%; height: auto; }
+section { padding-block: 5.5rem; }
+section.band { background: var(--mist); }
+
+.skip { position: absolute; left: -999px; background: #fff; padding: .75rem 1rem; }
+.skip:focus { left: 1rem; top: 1rem; z-index: 1; }
+
+.hero { background: var(--obsidian); color: #fff; padding-bottom: 4rem; }
+.hero a { color: #fff; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 2rem; padding-block: 1.25rem; }
+.brand { display: flex; align-items: center; gap: .65rem; font: 700 1.35rem var(--display); text-decoration: none; }
+nav { display: flex; gap: 1.5rem; }
+nav a { padding-block: .6rem; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+.intro { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.5rem 4rem; align-items: end; padding-block: 3.5rem 2.5rem; }
+.intro p { color: #d9e0ea; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+.button { padding: .7rem 1.2rem; border: 2px solid var(--amber); border-radius: 4px; background: var(--amber); font-weight: 600; text-decoration: none; }
+.hero .button { color: var(--obsidian); }
+.hero .button.quiet { background: none; border-color: #75849b; color: #fff; }
+.button:hover { border-color: #fff; }
+
+/* The drawing keeps its 324px height, so each band meets the row of the same colour. */
+.spectrum { margin-block: 0; }
+.split { display: grid; grid-template-columns: 1fr minmax(0, 440px); height: 324px; }
+.split svg { width: 100%; height: 324px; }
+.split dl { display: grid; grid-template-rows: repeat(3, 100px); gap: 12px; color: var(--obsidian); }
+.split dl div { display: flex; flex-direction: column; justify-content: center; padding: 0 1.25rem; }
+.split dd { font: 700 1.5rem/1.2 var(--display); }
+.steel { background: var(--steel); }
+.amber { background: var(--amber); }
+.cream { background: var(--cream); }
+figcaption { margin-top: 1.25rem; max-width: 62ch; color: #b9c4d3; font-size: .95rem; }
+.ray { animation: reveal .5s ease-in both; }
+.bands { animation: reveal .7s .45s ease-out both; }
+@keyframes reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+.lead { margin-bottom: 2.5rem; }
+.ranks { margin: 0; padding: 0; list-style: none; counter-reset: rank; }
+.ranks li { counter-increment: rank; border-top: 1px solid #c5ceda; }
+.ranks li:last-child { border-bottom: 1px solid #c5ceda; }
+.ranks summary { display: grid; grid-template-columns: 2.5rem 1fr 8.5rem 6.5rem 5rem 1rem; gap: 0 1rem; align-items: center; padding-block: 1rem; color: var(--slate); cursor: pointer; list-style: none; }
+.ranks summary::-webkit-details-marker { display: none; }
+.ranks summary::before { content: counter(rank); font: 700 1.6rem/1 var(--display); color: #8a5a0b; }
+.ranks summary::after { content: "+"; font-size: 1.4rem; line-height: 1; }
+.ranks [open] summary::after { content: "−"; }
+.ranks summary:hover .fix { text-decoration: underline; }
+.fix { color: var(--obsidian); font-weight: 600; font-size: 1.125rem; }
+.sum { display: flex; flex-wrap: wrap; gap: .75rem 1.75rem; padding: .25rem 0 1.5rem 3.5rem; }
+.sum dt { color: var(--slate); font-size: .9rem; }
+.sum dd { font-size: 1.25rem; }
+.sum .total { background: var(--amber); margin-block: -.4rem; padding: .4rem 1rem; }
+.sum .total dt { color: inherit; }
+.sum .total dd { font-weight: 700; }
+
+.report { display: grid; grid-template-columns: 1.35fr 1fr; gap: 3.5rem; align-items: center; }
+.report img { border: 1px solid #b4bfcd; }
+.files div { margin-top: 1.25rem; }
+.files dt { font-weight: 600; }
+
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: .9rem 1rem .9rem 0; border-bottom: 1px solid #c5ceda; vertical-align: top; }
+thead th { color: var(--slate); font-weight: 400; }
+tbody th { width: 38%; font-weight: 600; }
+
+.pair, .install { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 4rem; }
+.pair { padding-top: 0; }
+ul { margin: 1rem 0 0; padding-left: 1.2rem; }
+.install > * { min-width: 0; }
+pre { margin: 1.25rem 0 0; padding: 1.25rem; overflow-x: auto; background: var(--obsidian); color: #fff; }
+.demo { grid-column: 1 / -1; }
+.demo summary { width: fit-content; padding-block: .5rem; color: var(--link); font-weight: 600; cursor: pointer; }
+.demo img { margin-top: 1rem; }
+
+.early { display: grid; grid-template-columns: 1fr 1.6fr; gap: 1rem 4rem; }
+.early p { margin-top: .25rem; }
+
+footer { background: var(--obsidian); color: #d9e0ea; padding-block: 2.5rem 3rem; }
+footer a { display: inline-block; margin-right: 1.5rem; padding-block: .35rem; color: #fff; }
+
+@media (max-width: 800px) {
+  section { padding-block: 3.5rem; }
+  .intro, .report, .pair, .install, .early { grid-template-columns: minmax(0, 1fr); }
+  .intro { padding-block: 2rem; }
+  .split { grid-template-columns: 72px 1fr; margin-left: -1.25rem; }
+  .split dl div { padding: 0 1rem; }
+  .split dd { font-size: 1.2rem; }
+  .ranks summary { grid-template-columns: 2rem auto auto 1fr 1rem; font-size: .95rem; }
+  .fix { grid-column: 2 / 5; }
+  .ranks summary::before { grid-row: 1 / 3; align-self: start; }
+  .ranks summary::after { grid-column: 5; grid-row: 1; }
+  .sum { padding-left: 3rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .ray, .bands { animation: none; }
+}

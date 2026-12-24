@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Obsidray: know what to fix first in your cloud</title>
+<meta name="description" content="Obsidray turns the security scanner reports you already have into a maturity score, a ranked list of fixes and compliance readiness views. Open source and fully offline.">
+<link rel="canonical" href="https://gitakaal.github.io/obsidray/">
+<link rel="icon" type="image/webp" href="logo.webp">
+<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#1b2230">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gitakaal.github.io/obsidray/">
+<meta property="og:title" content="Obsidray: know what to fix first in your cloud">
+<meta property="og:description" content="Turn scanner reports into a maturity score, a ranked list of fixes and compliance readiness views. Open source and fully offline.">
+<meta property="og:image" content="https://gitakaal.github.io/obsidray/report.png">
+<meta property="og:image:alt" content="An Obsidray report on made-up data, with an overall maturity of 2.6 of 5">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="hero">
+  <header class="wrap bar">
+    <a class="brand" href="./"><img src="logo.webp" alt="" width="40" height="40">Obsidray</a>
+    <nav aria-label="Main">
+      <a href="#ranking">Ranking</a>
+      <a href="#scanners">Scanners</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/gitAkaal/obsidray">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="wrap intro">
+    <h1>Know what to fix first in your cloud</h1>
+    <div>
+      <p>Scanners give you thousands of findings. Obsidray reads the reports you already have and
+        gives you a maturity score, a ranked list of fixes and a view of compliance readiness.
+        It is open source and runs offline.</p>
+      <p class="actions">
+        <a class="button" href="sample/report.html">Open the sample report</a>
+        <a class="button quiet" href="#install">Install Obsidray</a>
+      </p>
+    </div>
+  </div>
+
+  <figure class="wrap spectrum">
+    <div class="split">
+      <svg viewBox="0 0 900 324" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="ray"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+          <linearGradient id="steel"><stop offset="0" stop-color="#b7c6da" stop-opacity=".45"/><stop offset="1" stop-color="#b7c6da"/></linearGradient>
+          <linearGradient id="amber"><stop offset="0" stop-color="#dda341" stop-opacity=".45"/><stop offset="1" stop-color="#dda341"/></linearGradient>
+          <linearGradient id="cream"><stop offset="0" stop-color="#f4e8c4" stop-opacity=".45"/><stop offset="1" stop-color="#f4e8c4"/></linearGradient>
+        </defs>
+        <g class="bands">
+          <path fill="url(#steel)" d="M616 140 621 151 901 100V0Z"/>
+          <path fill="url(#amber)" d="M622 154 628 167 901 212V112Z"/>
+          <path fill="url(#cream)" d="M629 170 634 180 901 324V224Z"/>
+        </g>
+        <path fill="#fff" fill-opacity=".05" d="M560 20 430 270 545 304Z"/>
+        <path fill="#fff" fill-opacity=".1" d="M560 20 545 304 690 270Z"/>
+        <path fill="none" stroke="#c79a55" stroke-width="2" stroke-linejoin="round" d="M560 20 430 270 545 304 690 270ZL545 304"/>
+        <path class="ray" fill="url(#ray)" d="M0 244 484 165V169Z"/>
+        <path fill="#fff" fill-opacity=".22" d="M484 167 616 140 634 180Z"/>
+      </svg>
+      <dl>
+        <div class="steel"><dt>How mature are we?</dt><dd>2.6 of 5, Developing</dd></div>
+        <div class="amber"><dt>What do we fix first?</dt><dd>Turn on S3 Block Public Access</dd></div>
+        <div class="cream"><dt>How ready are we for the rules?</dt><dd>ISO 27001 50%, CERT-In 70%</dd></div>
+      </dl>
+    </div>
+    <figcaption>1,081 scanner findings in, three answers out. These results come from the built-in
+      demo, which uses a made-up company.</figcaption>
+  </figure>
+</div>
+
+<main id="main">
+  <section class="wrap" id="ranking">
+    <div class="lead">
+      <h2>Every rank shows its working</h2>
+      <p>Serious, exposed and widespread problems come first, and quick fixes move up a little.
+        You can explain the order to a manager without taking the tool’s word for it. These are the
+        top five of 56 actions in the demo.</p>
+    </div>
+    <ol class="ranks">
+      <li><details open>
+        <summary><span class="fix">Turn on S3 Block Public Access for the account</span><span>Critical, AWS</span><span>3 affected</span><span>3 hours</span></summary>
+        <dl class="sum"><div><dt>Severity</dt><dd>10</dd></div><div><dt>Exposure</dt><dd>× 1.5</dd></div><div><dt>Environment</dt><dd>× 1.3</dd></div><div><dt>Compliance reach</dt><dd>× 1.5</dd></div><div><dt>Area gap</dt><dd>× 1.14</dd></div><div><dt>Affected</dt><dd>× 1.24</dd></div><div><dt>Effort</dt><dd>÷ √3</dd></div><div class="total"><dt>Priority</dt><dd>23.87</dd></div></dl>
+      </details></li>
+      <li><details>
+        <summary><span class="fix">Turn on MFA for the root user</span><span>Critical, AWS</span><span>1 affected</span><span>2 hours</span></summary>
+        <dl class="sum"><div><dt>Severity</dt><dd>10</dd></div><div><dt>Exposure</dt><dd>× 1</dd></div><div><dt>Environment</dt><dd>× 1.3</dd></div><div><dt>Compliance reach</dt><dd>× 1.6</dd></div><div><dt>Area gap</dt><dd>× 1.58</dd></div><div><dt>Affected</dt><dd>× 1</dd></div><div><dt>Effort</dt><dd>÷ √2</dd></div><div class="total"><dt>Priority</dt><dd>23.24</dd></div></dl>
+      </details></li>
+      <li><details>
+        <summary><span class="fix">Require MFA for every console user</span><span>High, AWS</span><span>9 affected</span><span>3 hours</span></summary>
+        <dl class="sum"><div><dt>Severity</dt><dd>7</dd></div><div><dt>Exposure</dt><dd>× 1</dd></div><div><dt>Environment</dt><dd>× 1.3</dd></div><div><dt>Compliance reach</dt><dd>× 1.6</dd></div><div><dt>Area gap</dt><dd>× 1.58</dd></div><div><dt>Affected</dt><dd>× 1.48</dd></div><div><dt>Effort</dt><dd>÷ √3</dd></div><div class="total"><dt>Priority</dt><dd>19.66</dd></div></dl>
+      </details></li>
+      <li><details>
+        <summary><span class="fix">Close port 22 to the internet and use Session Manager</span><span>High, AWS</span><span>6 affected</span><span>3 hours</span></summary>
+        <dl class="sum"><div><dt>Severity</dt><dd>7</dd></div><div><dt>Exposure</dt><dd>× 1.5</dd></div><div><dt>Environment</dt><dd>× 1.3</dd></div><div><dt>Compliance reach</dt><dd>× 1.2</dd></div><div><dt>Area gap</dt><dd>× 1.24</dd></div><div><dt>Affected</dt><dd>× 1.39</dd></div><div><dt>Effort</dt><dd>÷ √3</dd></div><div class="total"><dt>Priority</dt><dd>16.3</dd></div></dl>
+      </details></li>
+      <li><details>
+        <summary><span class="fix">Turn off public blob access on each storage account</span><span>High, Azure</span><span>5 affected</span><span>3 hours</span></summary>
+        <dl class="sum"><div><dt>Severity</dt><dd>7</dd></div><div><dt>Exposure</dt><dd>× 1.5</dd></div><div><dt>Environment</dt><dd>× 1.3</dd></div><div><dt>Compliance reach</dt><dd>× 1.3</dd></div><div><dt>Area gap</dt><dd>× 1.14</dd></div><div><dt>Affected</dt><dd>× 1.35</dd></div><div><dt>Effort</dt><dd>÷ √3</dd></div><div class="total"><dt>Priority</dt><dd>15.77</dd></div></dl>
+      </details></li>
+    </ol>
+  </section>
+
+  <section class="band">
+    <div class="wrap report">
+      <a href="sample/report.html"><img src="report.png" width="1200" height="800" loading="lazy" alt="The sample report: overall maturity 2.6 of 5, with a score for each area"></a>
+      <div>
+        <h2>One report people can read, two files tools can use</h2>
+        <dl class="files">
+          <div><dt><a href="sample/report.html">report.html</a></dt><dd>Scores by area and platform, the ranked fixes, compliance evidence, log retention and incident deadlines. One file that opens without internet.</dd></div>
+          <div><dt><a href="sample/actions.csv">actions.csv</a></dt><dd>One row per action, to import into your issue tracker.</dd></div>
+          <div><dt><a href="sample/roadmap.json">roadmap.json</a></dt><dd>The same ranked fixes, for your own scripts.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="scanners">
+    <div class="lead">
+      <h2>Works with the scanners you run today</h2>
+      <p>Put the reports in one folder. Obsidray recognises each format by itself and combines AWS,
+        Azure, Google Cloud, Oracle Cloud, Alibaba Cloud, Kubernetes, Microsoft 365, Google
+        Workspace, infrastructure as code and AI workloads in one view.</p>
+    </div>
+    <table>
+      <thead><tr><th scope="col">Scanner</th><th scope="col">What to give it</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Prowler</th><td>OCSF or native JSON from version 3 or later</td></tr>
+        <tr><th scope="row">Trivy</th><td>JSON from version 0.20 or later, run with <code>--include-non-failures</code></td></tr>
+        <tr><th scope="row">Maester, ScubaGear, ScubaGoggles</th><td>JSON results</td></tr>
+        <tr><th scope="row">ScoutSuite</th><td>JS or JSON results</td></tr>
+        <tr><th scope="row">Anything else</th><td>A CSV or JSON file in the <a href="https://github.com/gitAkaal/obsidray#generic-schema">generic format</a></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="wrap pair">
+    <div>
+      <h2>See how ready you are for the rules that apply</h2>
+      <p>Each pack lists its controls with the evidence behind them. A short questionnaire covers
+        what scanners cannot see, such as incident drills and restore tests.</p>
+      <ul>
+        <li><strong>Global:</strong> ISO 27001 and SOC 2 reference packs</li>
+        <li><strong>India:</strong> CERT-In, DPDP Act and RBI</li>
+        <li><strong>Your region:</strong> a new pack is one YAML file</li>
+      </ul>
+      <p>Readiness is a guide for your own planning. It is not a compliance result.</p>
+    </div>
+    <div>
+      <h2>Your findings stay on your computer</h2>
+      <p>A list of your weak points should not be uploaded to see a chart. Obsidray makes no network
+        calls, needs no account and sends no telemetry.</p>
+      <p>It copes with large exports too: a generated file of 50,000 findings takes about
+        3 seconds on a laptop.</p>
+    </div>
+  </section>
+
+  <section class="band" id="install">
+    <div class="wrap install">
+      <div>
+        <h2>Try it with the demo data</h2>
+        <p>You need Python 3.11 or later. On Windows, use WSL.</p>
+        <pre tabindex="0" aria-label="Commands to install Obsidray and run the demo"><code>git clone https://github.com/gitAkaal/obsidray.git
+cd obsidray
+python3 -m venv .venv
+. .venv/bin/activate
+pip install .
+obsidray demo</code></pre>
+        <p>Then open <code>demo-out/report.html</code> in your browser.</p>
+      </div>
+      <div>
+        <h2>Then use your own reports</h2>
+        <p>Answer the questions, then point Obsidray at your folder of scanner files.</p>
+        <pre tabindex="0" aria-label="Commands to build a report from your own files"><code>obsidray quiz
+obsidray build my-reports \
+  --answers answers.yaml \
+  --org "Example Ltd" --out out</code></pre>
+        <p>Add <code>--fail-below 3</code> to stop a CI job when the maturity score is under 3.</p>
+      </div>
+      <details class="demo">
+        <summary>Watch the steps in a terminal (34 seconds)</summary>
+        <img src="demo.gif" width="960" height="600" loading="lazy" alt="Terminal recording: install Obsidray, run the demo, open the report, then build one from scanner files">
+      </details>
+    </div>
+  </section>
+
+  <section class="wrap early">
+    <h2>This is an early version</h2>
+    <div>
+      <p>Totals were checked against public sample files from every scanner listed here, but the
+        Prowler samples were tiny. Compare the totals in your first report with your scanner’s own.
+        If they differ, <a href="https://github.com/gitAkaal/obsidray/issues">open an issue</a>, and
+        leave your real findings out of it.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Technical readiness guidance only — not legal advice, audit certification, or a substitute
+      for a qualified assessor.</p>
+    <p><a href="https://github.com/gitAkaal/obsidray">Source code</a>
+      <a href="https://github.com/gitAkaal/obsidray/blob/main/CONTRIBUTING.md">Contribute</a>
+      <a href="https://github.com/gitAkaal/obsidray/blob/main/SECURITY.md">Report a security problem</a>
+      <a href="https://github.com/gitAkaal/obsidray/blob/main/LICENSE">Apache 2.0 licence</a></p>
+  </div>
+</footer>
+</body>
+</html>
