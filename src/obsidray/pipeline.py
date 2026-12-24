@@ -42,7 +42,11 @@ JS_ASSIGNMENT = re.compile(r"^\s*(?:var\s+|const\s+)?[A-Za-z_]\w*\s*=\s*")
 
 @dataclass(frozen=True)
 class BuildOptions:
-    """What the user chose. `adapter` forces one scanner format for every input."""
+    """What the user chose.
+
+    `adapter` forces one scanner format for every input. `strict` stops at an unusable file in a
+    folder, which is otherwise skipped with a warning.
+    """
 
     inputs: tuple[Path, ...] = ()
     answers: Path | None = None
@@ -51,6 +55,7 @@ class BuildOptions:
     adapter: str | None = None
     overrides: Path | None = None
     weights: Path | None = None
+    strict: bool = False
     synthetic: bool = False
 
 
@@ -95,23 +100,24 @@ def load_data(path: Path) -> Any:
     """
     try:
         if path.stat().st_size > MAX_INPUT_BYTES:
-            raise InputError(f"{path.name}: larger than {MAX_INPUT_BYTES // 1024**2} MB")
+            raise InputError(f"{_shown(path)}: larger than {MAX_INPUT_BYTES // 1024**2} MB")
         text = path.read_text(encoding="utf-8-sig")
         if path.suffix.lower() == ".csv":
             return list(csv.DictReader(io.StringIO(text, newline="")))
         return json.loads(JS_ASSIGNMENT.sub("", text).rstrip().removesuffix(";"))
     except OSError as error:
-        raise InputError(f"{path.name}: cannot be read ({error.strerror})") from error
+        raise InputError(f"{_shown(path)}: cannot be read ({error.strerror})") from error
     except (ValueError, RecursionError, csv.Error) as error:
         # Prowler 2 writes one JSON record per line, which the parser reports as extra data.
         hint = f". {RESCAN_HINT}" if "Extra data" in str(error) else ""
-        raise InputError(f"{path.name}: not valid JSON or CSV ({error}){hint}") from error
+        raise InputError(f"{_shown(path)}: not valid JSON or CSV ({error}){hint}") from error
 
 
 def _read_inputs(options: BuildOptions, intake: Intake) -> tuple[list[Finding], list[InputSummary]]:
     if options.adapter and options.adapter not in ADAPTERS:
         raise InputError(f"Unknown format: {options.adapter}. Available: {', '.join(ADAPTERS)}")
     findings: list[Finding] = []
+    seen: set[str] = set()
     inputs: list[InputSummary] = []
     for path, named in _files(options.inputs):
         try:
@@ -119,15 +125,28 @@ def _read_inputs(options: BuildOptions, intake: Intake) -> tuple[list[Finding], 
             adapter = ADAPTERS[options.adapter] if options.adapter else _detect(path, data)
             parsed = _parse(path, data, adapter, intake)
         except InputError as error:
-            if named:
+            if named or options.strict:
                 raise
             intake.warn(f"Skipped {error}")
             continue
+        ids = {finding.id for finding in parsed}
+        if repeated := len(ids & seen):
+            intake.warn(
+                f"{_shown(path)}: {repeated} finding{'s were' if repeated > 1 else ' was'} already "
+                "in another file. Each counts once, and a failure in any file wins. Give only the "
+                "newest report of each scan, and separate reports for different projects."
+            )
+        seen |= ids
         findings += parsed
-        inputs.append(InputSummary(file=path.name, adapter=adapter.name, findings=len(parsed)))
+        inputs.append(InputSummary(file=_shown(path), adapter=adapter.name, findings=len(parsed)))
     if options.inputs and not inputs:
         raise InputError("No scanner output found in the given folders.")
     return findings, inputs
+
+
+def _shown(path: Path) -> str:
+    """The file name, with `?` for bytes that are not UTF-8 and so cannot be written out."""
+    return path.name.encode(errors="replace").decode()
 
 
 def _files(paths: Iterable[Path]) -> Iterator[tuple[Path, bool]]:
@@ -143,13 +162,13 @@ def _files(paths: Iterable[Path]) -> Iterator[tuple[Path, bool]]:
 def _detect(path: Path, data: Any) -> Adapter:
     adapter = detect_adapter(data)
     if adapter is None:
-        raise InputError(f"{path.name}: not a scanner output that obsidray knows. {RESCAN_HINT}")
+        raise InputError(f"{_shown(path)}: not a scanner output that obsidray knows. {RESCAN_HINT}")
     return adapter
 
 
 def _parse(path: Path, data: Any, adapter: Adapter, intake: Intake) -> list[Finding]:
     intake.skipped.clear()
-    unusable = f"{path.name}: not valid {adapter.label} output"
+    unusable = f"{_shown(path)}: not valid {adapter.label} output"
     try:
         findings = list(adapter.parse(data, intake))
     except MALFORMED as error:
@@ -159,7 +178,7 @@ def _parse(path: Path, data: Any, adapter: Adapter, intake: Intake) -> list[Find
         if not findings:
             raise InputError(f"{unusable} ({first})")
         intake.warnings.append(
-            f"{path.name}: skipped {count} record{'s' if count > 1 else ''} that could not be "
+            f"{_shown(path)}: skipped {count} record{'s' if count > 1 else ''} that could not be "
             f"read, so failed checks may be missing (first problem: {first})"
         )
     return findings

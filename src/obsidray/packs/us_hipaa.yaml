@@ -1,0 +1,93 @@
+# Written from the rule in force on the review date. A proposed update to the Security Rule was not
+# final then, so nothing here comes from it.
+id: us_hipaa
+name: HIPAA readiness
+region: US
+version: "45 CFR Part 164, as in force on 22 December 2026"
+reviewed: "2026-12-24"
+summary: Technical safeguards for electronic health information, and breach notices within 60 days.
+sources:
+  - {title: "45 CFR Part 164 on eCFR", url: "https://www.ecfr.gov/current/title-45/part-164"}
+retention:
+  # The rule asks to keep required documentation for six years and does not name audit logs.
+  - days: 2192
+    applies_to: Audit logs, if you treat them as required documentation (six years)
+    basis: assumption
+    source_ref: 164.316(b)(2)(i) covers documentation; edit this value to match your own policy
+clocks:
+  - name: Tell affected people, without unreasonable delay and by day 60 at the latest
+    hours: 1440
+    trigger: Discovering a breach of unsecured health information
+    source_ref: 164.404(b)
+  - name: Tell the Secretary at the same time, when 500 or more people are affected
+    hours: 1440
+    trigger: Discovering a breach of unsecured health information
+    source_ref: 164.408(b)
+  - name: "Business associate: tell the covered entity by day 60 at the latest"
+    hours: 1440
+    trigger: Discovering a breach of unsecured health information
+    source_ref: 164.410(b)
+controls:
+  - id: risk-management
+    title: Risks found and reduced
+    summary: Weaknesses are looked for and fixed. 164.308(a)(1)(ii)(A) and (B).
+    areas: [containers, devsecops_iac]
+    keywords: [cve, vulnerability, vulnerabilities, vulnerable, patch, scan, scanning, outdated, version]
+    tags: ["HIPAA:164_308_a_1_ii_a", "HIPAA:164_308_a_1_ii_b"]
+    questions: [image_patching]
+  - id: audit-controls
+    title: Activity recorded and reviewed
+    summary: Systems record what happens to health data and someone looks at it. 164.312(b) and 164.308(a)(1)(ii)(D).
+    areas: [logging]
+    keywords: [log, logging, audit, trail, cloudtrail, actiontrail, flow log]
+    tags: ["HIPAA:164_312_b", "HIPAA:164_308_a_1_ii_d"]
+    questions: [log_central, alert_triage]
+  - id: access-control
+    title: Access only as needed
+    summary: Each person has their own account, with access that is reviewed and removed. 164.308(a)(3), (a)(4) and 164.312(a)(1).
+    areas: [identity, containers]
+    keywords: [admin, administrator, privilege, privileged, wildcard, role, owner, unused, inactive, stale, access key]
+    tags: ["HIPAA:164_308_a_3_ii_c", "HIPAA:164_308_a_4_ii_c", "HIPAA:164_312_a_1", "HIPAA:164_312_a_2_i"]
+    questions: [access_review]
+  - id: authentication
+    title: Proof of who signs in
+    summary: People are who they say they are. The rule does not name MFA; it is the usual way to do this. 164.312(d) and 164.308(a)(5)(ii)(D).
+    areas: [identity]
+    keywords: [mfa, multi factor, 2sv, 2 step, password, phishing resistant, legacy authentication]
+    tags: ["HIPAA:164_312_d", "HIPAA:164_308_a_5_ii_d"]
+    questions: [mfa_universal]
+  - id: encryption-at-rest
+    title: Stored data encrypted
+    summary: Stored health data is encrypted, or the reason for another measure is written down. 164.312(a)(2)(iv).
+    areas: [data, devsecops_iac]
+    keywords: [encrypt, encrypted, encryption, kms, cmk]
+    tags: ["HIPAA:164_312_a_2_iv"]
+  - id: transmission
+    title: Data protected on the move
+    summary: Health data sent over a network cannot be read or changed. 164.312(e)(1) and (e)(2)(ii).
+    areas: [network, data]
+    keywords: [tls, ssl, https, transit, ingress, public, internet, firewall, security group, security list, nsg]
+    tags: ["HIPAA:164_312_e_1", "HIPAA:164_312_e_2_ii"]
+  - id: incidents
+    title: Incident response
+    summary: Suspected incidents are handled, limited and written down. 164.308(a)(6).
+    areas: [logging, incident_response]
+    keywords: [alert, alarm, detector, guardduty, threat, monitoring, defender]
+    tags: ["HIPAA:164_308_a_6_i", "HIPAA:164_308_a_6_ii"]
+    questions: [ir_playbook]
+  - id: contingency
+    title: Backups and recovery
+    summary: Copies of health data can be restored, and the plan is tested. 164.308(a)(7).
+    areas: [incident_response, data]
+    keywords: [backup, recovery, snapshot, versioning]
+    tags: ["HIPAA:164_308_a_7_i", "HIPAA:164_308_a_7_ii_a", "HIPAA:164_308_a_7_ii_b", "HIPAA:164_308_a_7_ii_c"]
+    questions: [backup_immutable, backup_restore_test]
+  - id: evaluation
+    title: Regular evaluation
+    summary: Safeguards are checked again from time to time and the results are kept. 164.308(a)(8).
+    tags: ["HIPAA:164_308_a_8"]
+    questions: [audit_evidence]
+  - id: business-associates
+    title: Contracts with service providers
+    summary: Providers that handle health data have signed the needed contract. 164.308(b).
+    questions: [vendor_inventory]

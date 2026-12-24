@@ -1,0 +1,78 @@
+id: eu_nis2
+name: NIS2 readiness
+region: EU
+version: "Directive (EU) 2022/2555, Articles 21 and 23"
+reviewed: "2026-12-24"
+summary: Ten risk management measures, and reports to the CSIRT or authority after 24 hours, 72 hours and one month.
+sources:
+  - {title: "Directive (EU) 2022/2555 on EUR-Lex", url: "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32022L2555"}
+# Articles 21 and 23 set no log retention period, so this pack sets none. Each country's own law
+# may add one, and may be stricter than the directive.
+clocks:
+  - name: Send the early warning to the CSIRT or authority
+    hours: 24
+    trigger: Becoming aware of a significant incident
+    source_ref: Article 23(4)(a)
+  - name: Send the incident notification with a first assessment (trust service providers have 24 hours)
+    hours: 72
+    trigger: Becoming aware of a significant incident
+    source_ref: Article 23(4)(b)
+  - name: Send the final report (one month, shown here as 30 days)
+    hours: 720
+    trigger: Sending the incident notification
+    source_ref: Article 23(4)(d)
+controls:
+  - id: incident-handling
+    title: Incident handling
+    summary: Incidents are noticed, handled and reported in stages. Article 21(2)(b).
+    areas: [logging, incident_response]
+    keywords: [alert, alarm, detector, guardduty, threat, monitoring, defender]
+    questions: [ir_playbook, ir_72h_breach, alert_triage]
+  - id: logs-on
+    title: Logs for finding and explaining incidents
+    summary: Audit logs are on and kept where they can be used. This supports Article 21(2)(b).
+    areas: [logging]
+    keywords: [log, logging, audit, trail, cloudtrail, actiontrail, flow log]
+    questions: [log_central]
+  - id: continuity
+    title: Backups and recovery
+    summary: Backups exist and a restore has been tried. Article 21(2)(c).
+    areas: [incident_response, data]
+    keywords: [backup, recovery, snapshot, versioning]
+    questions: [backup_immutable, backup_restore_test]
+  - id: supply-chain
+    title: Supplier security
+    summary: Direct suppliers and service providers are known and their security is looked at. Article 21(2)(d).
+    questions: [vendor_inventory]
+  - id: vulnerabilities
+    title: Weaknesses found and fixed
+    summary: Systems are built and maintained safely, and vulnerabilities are handled. Article 21(2)(e).
+    areas: [containers, devsecops_iac]
+    keywords: [cve, vulnerability, vulnerabilities, vulnerable, patch, scan, scanning, outdated, version]
+    questions: [image_patching, iac_only_change]
+  - id: network
+    title: Few open doors
+    summary: Internet-facing entry points are few and filtered. This supports basic hygiene, Article 21(2)(g).
+    areas: [network]
+    keywords: [ingress, public, internet, firewall, security group, security list, nsg, ssh, rdp, port]
+  - id: encryption
+    title: Encryption
+    summary: Data is encrypted where that fits the risk. Article 21(2)(h).
+    areas: [data, network, devsecops_iac]
+    keywords: [encrypt, encrypted, encryption, tls, ssl, https, kms, cmk, key]
+  - id: access
+    title: Access control
+    summary: People and services have only the access they need. Article 21(2)(i).
+    areas: [identity, containers]
+    keywords: [admin, administrator, privilege, privileged, wildcard, role, owner, unused, inactive, stale, access key]
+    questions: [access_review]
+  - id: mfa
+    title: Multi-factor sign-in
+    summary: Sign-in needs more than a password where appropriate. Article 21(2)(j).
+    areas: [identity]
+    keywords: [mfa, multi factor, 2sv, 2 step, phishing resistant, legacy authentication]
+    questions: [mfa_universal, mfa_exceptions]
+  - id: effectiveness
+    title: Proof that measures work
+    summary: Checks are repeated and their results are kept. Article 21(2)(f).
+    questions: [audit_evidence]

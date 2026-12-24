@@ -12,21 +12,22 @@ apply to us?
 - **One view of everything**: AWS, Azure, Google Cloud, Oracle Cloud, Alibaba Cloud,
   Kubernetes, Microsoft 365, Google Workspace, infrastructure as code and AI workloads.
 - **Explained scores**: every roadmap item shows how its priority was worked out.
-- **Global first**: ISO 27001 and SOC 2 reference packs, plus regional packs. India
-  (CERT-In, DPDP, RBI) comes first; a new region is one YAML file.
+- **Global first**: ISO 27001, SOC 2 and PCI DSS reference packs, plus packs for India
+  (CERT-In, DPDP, RBI), the EU (NIS2) and the US (HIPAA). A new region is one YAML file.
 - **Private**: no network calls, no account, no telemetry. The report is one HTML file that
   opens without internet.
 
 > Technical readiness guidance only — not legal advice, audit certification, or a substitute
 > for a qualified assessor.
 
-![An Obsidray report on made-up data: overall maturity 2.6 of 5, with a score for each area](docs/report.png)
+![An Obsidray report on made-up data: overall maturity 2.7 of 5, with a score for each area](docs/report.png)
 
 **Who it is for:** the person who runs the scanners in a small or mid-size team and has to
 decide what gets fixed next, or explain progress to a manager or auditor.
 
 **Early version:** totals were checked against public sample files of every scanner listed below.
-The Prowler samples are tiny (3 to 6 checks each) and carry no ISO 27001 or SOC 2 tags.
+The Prowler, Checkov and Security Hub samples are small, and the Prowler ones carry no ISO 27001 or
+SOC 2 tags.
 Compare the totals in your first report with your scanner's own, and report any difference as an
 issue. Records that repeat the same check on the same resource count once.
 
@@ -98,6 +99,8 @@ Obsidray recognises the format by itself. Use `--format` with the name to force 
 | `trivy` | Trivy JSON: config, image, filesystem, repository, Kubernetes | Trivy 0.20 or later. Add `--include-non-failures` to your Trivy command. Without it Trivy leaves out passed checks and the score looks too low |
 | `maester` | Maester, ScubaGear and ScubaGoggles JSON | Checks your licence does not cover are left out of the score |
 | `scoutsuite` | ScoutSuite results, JS or JSON | |
+| `checkov` | Checkov JSON | Run Checkov without `--quiet`, which leaves out passed checks and makes the score look too low. A check without a severity counts as medium |
+| `securityhub` | AWS Security Hub findings, JSON (ASFF) | Archived findings are left out. Security Hub can repeat what Prowler found, and the same problem then counts twice |
 | `generic` | CSV or JSON in the schema below | For any other tool or a manual review |
 
 ### Generic schema
@@ -156,7 +159,9 @@ Options for `build`:
 | `--format` | Read every input with this adapter |
 | `--config` | Overrides file, see below |
 | `--weights` | Your own copy of `src/obsidray/data/scoring_weights.yaml` |
-| `--fail-below` | Exit with code 3 when the maturity is lower, for CI. Input errors exit with code 1 |
+| `--fail-below` | Exit with code 3 when the maturity is lower, for CI. Input errors exit with code 1, and so does a file in a folder that cannot be read |
+
+To build a report every day or in a pipeline, see [Daily reports and CI/CD](docs/daily-and-ci.md).
 
 Set your own effort or area for a check with an overrides file:
 
@@ -178,7 +183,7 @@ All the numbers are in `scoring_weights.yaml`.
 
 ## Large exports
 
-A generated Prowler export of 50,000 findings (187 MB) takes about 3 seconds and 550 MB of memory
+A generated Prowler export of 50,000 findings (190 MB) takes about 5 seconds and 700 MB of memory
 on a laptop. Time and memory grow with the size of the export.
 
 ## Compliance packs
@@ -187,9 +192,12 @@ on a laptop. Time and memory grow with the size of the export.
 |---|---|---|
 | `iso27001_ref` | Global | ISO 27001 reference |
 | `soc2_ref` | Global | SOC 2 reference |
+| `pci_dss` | Global | PCI DSS reference, some requirements only |
+| `eu_nis2` | EU | NIS2 Directive |
 | `india_certin` | India | CERT-In directions |
 | `india_dpdp` | India | Digital Personal Data Protection Act and Rules |
 | `india_rbi` | India | RBI technical expectations |
+| `us_hipaa` | US | HIPAA Security Rule and breach reporting |
 
 Readiness is the share of assessed controls that are ready; a partly ready control counts as half.
 It is not a compliance result.
@@ -199,12 +207,16 @@ Please read these limits before you rely on a pack:
   rule, 8(3), is not confirmed.
 - **RBI**: RBI sets no single number of days for keeping logs. The 365 days here is our
   assumption, and the report marks it as one.
-- **ISO 27001 and SOC 2**: the packs use our own wording and hold no text from the standards.
-  You need the originals for an audit.
+- **NIS2**: the directive sets no period for keeping logs, so the pack gives none. National law
+  may differ from the directive.
+- **HIPAA**: the rule sets no period for logs. The six years here is our assumption, taken from
+  the rule for keeping documents, and the report marks it as one.
+- **PCI DSS**: we did not read the standard's own PDF, and the pack covers only some requirements.
+- **ISO 27001, SOC 2 and PCI DSS**: the packs use our own wording and hold no text from the
+  standards. You need the originals for an audit.
 
 ## Roadmap
 
-- More regions, such as EU NIS2 and US HIPAA
 - Compare two reports to show progress
 - Publish on PyPI
 

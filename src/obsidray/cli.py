@@ -74,7 +74,10 @@ def build(
     config: Annotated[Path | None, typer.Option(help="Overrides file.")] = None,
     weights: Annotated[Path | None, typer.Option(help="Scoring weights file.")] = None,
     fail_below: Annotated[
-        float | None, typer.Option(help="Exit with code 3 when the maturity is lower.")
+        float | None,
+        typer.Option(
+            help="Exit with code 3 when the maturity is lower, or 1 when a file cannot be read."
+        ),
     ] = None,
 ) -> None:
     """Turn scanner reports and answers into a maturity score and a ranked roadmap."""
@@ -86,6 +89,7 @@ def build(
         adapter=adapter,
         overrides=config,
         weights=weights,
+        strict=fail_below is not None,
     )
     with _input_errors():
         report = build_report(options)

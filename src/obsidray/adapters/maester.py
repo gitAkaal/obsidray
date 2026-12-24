@@ -118,5 +118,5 @@ def _scuba_status(result: str, detail: str) -> Status:
 
 def _plain(value: Any) -> str:
     """The Scuba tools put HTML tags and entities in their text fields."""
-    text = html.unescape(re.sub(r"<[^>]+>", " ", clean(value)))
+    text = html.unescape(re.sub(r"<[^<>]+>", " ", clean(value)))
     return re.sub(r"\s+", " ", text).strip()
