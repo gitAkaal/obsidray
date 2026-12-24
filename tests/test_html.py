@@ -28,7 +28,9 @@ def demo_page(tmp_path, monkeypatch):
 def test_page_loads_nothing_from_the_network(demo_page):
     assert demo_page.startswith("<!DOCTYPE html>")
     assert "default-src 'none'" in demo_page
-    loaders = re.findall(r"<script.*?</script>|<link[^>]*>|<img[^>]*>", demo_page, re.DOTALL)
+    loaders = re.findall(
+        r"<script.*?</script[^>]*>|<link[^>]*>|<img[^>]*>", demo_page, re.DOTALL | re.IGNORECASE
+    )
     assert len(loaders) == 3
     assert not re.search(r"https?://", "".join(loaders))
     assert not re.search(r"@import|url\((?!#)", demo_page)

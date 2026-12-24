@@ -2,7 +2,8 @@
 
 ## Report a vulnerability
 
-Use GitHub private reporting: open the **Security** tab of this repository and choose
+Use [GitHub private reporting](https://github.com/gitAkaal/obsidray/security/advisories/new),
+or open the **Security** tab of this repository and choose
 **Report a vulnerability**. Please do not open a public issue for a security problem.
 
 Include the version, the steps and a small made-up input file that shows the problem.
