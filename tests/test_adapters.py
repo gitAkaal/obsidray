@@ -258,6 +258,13 @@ def test_scuba():
         ("Device code authentication SHOULD be blocked", "identity"),
         ("Sharing SHALL be limited to existing guests", "data"),
         ("Disaster recovery SHALL be tested", "incident_response"),
+        ("Unapproved AI agents SHALL be blocked", "ai_workloads"),
+        ("Chat content reporting SHALL be on", "logging"),
+        ("Guests SHALL wait in the lobby", "identity"),
+        ("Bulk complaint threshold SHOULD be low", "network"),
+        ("Customer lockbox SHOULD be on", "data"),
+        ("Automatic forwarding SHALL be disabled", "data"),
+        ("IP forwarding SHALL be disabled", "devsecops_iac"),
     ],
 )
 def test_scuba_area_comes_from_the_requirement(requirement, area):

@@ -75,9 +75,11 @@ service_areas:
 # First match on the check ID and title wins, so put the more specific areas first.
 keyword_areas:
   - area: ai_workloads
-    words: [bedrock, llm, model endpoint, prompt, generative ai, openai, vertex ai, copilot]
+    words: [bedrock, llm, model endpoint, prompt, generative ai, openai, vertex ai, copilot,
+      ai agent]
   - area: logging
-    words: [log, logging, audit, trail, monitoring, alert, alarm, threat detection, retention]
+    words: [log, logging, audit, trail, monitoring, alert, alarm, threat detection, retention,
+      content reporting, reporting message]
   - area: incident_response
     words: [backup, disaster recovery, recovery point, point in time recovery, restore, snapshot,
       incident, replication]
@@ -86,14 +88,19 @@ keyword_areas:
   - area: identity
     words: [mfa, password, iam, role, user, admin, privilege, access key, credential, sign in,
       login, authentication, conditional access, identity, permission, service account,
-      guest invite, consent, managed device, self recovery]
+      guest invite, consent, managed device, self recovery, device compliance, intune,
+      register application, marketplace application, custom app, class creation, mail delegation,
+      imap, lobby, sign up, excluded object]
   - area: network
     words: [network, firewall, security group, ingress, egress, port, vpc, subnet, ssh, rdp, tls,
       load balancer, public ip, spf, dkim, dmarc, spam, phishing, phish, malware, safe link,
-      safe attachment, attachment, impersonation]
+      safe attachment, attachment, impersonation, aggregate and failure report, emails flagged,
+      email scanning, connection filter, ip allow list, external sender, file type, click to run,
+      url comparison, sending mail, bulk complaint, safety tip]
   - area: data
     words: [encryption, encrypted, bucket, storage, database, kms, key rotation, sharing, dlp,
-      data loss]
+      data loss, data processing, takeout, workspace sync, automatic forwarding, public group,
+      lockbox, calendar detail, appointment schedule]
   - area: cost_governance
     words: [tag, cost, budget, owner, unused, idle]
 fallback_area: devsecops_iac
