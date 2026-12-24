@@ -1,0 +1,85 @@
+# SEBI's Cybersecurity and Cyber Resilience Framework (CSCRF) for its regulated entities.
+# What applies depends on your category under CSCRF, so check it before relying on a control.
+id: india_sebi_cscrf
+name: SEBI CSCRF readiness
+region: India
+version: "CSCRF of 20 August 2024, with technical clarifications of 28 August 2025"
+reviewed: "2026-12-24"
+summary: >-
+  Cyber resilience controls, two-year access records and incident reporting within 6 and 24 hours
+  for SEBI regulated entities.
+sources:
+  - {title: "SEBI CSCRF circular, 20 August 2024", url: "https://www.sebi.gov.in/legal/circulars/aug-2024/cybersecurity-and-cyber-resilience-framework-cscrf-for-sebi-regulated-entities-res-_85964.html"}
+  - {title: "SEBI CSCRF technical clarifications, 28 August 2025", url: "https://www.sebi.gov.in/legal/circulars/aug-2025/technical-clarifications-to-cybersecurity-and-cyber-resilience-framework-cscrf-for-sebi-regulated-entities-res-_96329.html"}
+  - {title: "SEBI CSCRF FAQs, June 2025", url: "https://www.sebi.gov.in/sebi_data/faqfiles/jun-2025/1749647139924.pdf"}
+retention:
+  - days: 730
+    applies_to: Records of user access to critical systems (at least 6 months online)
+    basis: rule
+    location: The online part kept ready to use, the rest may be archived
+    source_ref: CSCRF PR.AA guidelines
+clocks:
+  - name: Report a CERT-In category incident to SEBI and CERT-In (brokers and depository participants also tell exchanges or depositories)
+    hours: 6
+    trigger: Noticing an incident that the CERT-In directions cover
+    source_ref: CSCRF RS.CO guidelines and Annexure-O
+  - name: Give the incident details on the SEBI Incident Reporting Portal (all regulated entities)
+    hours: 24
+    trigger: Noticing an incident that the CERT-In directions cover
+    source_ref: CSCRF RS.CO guidelines and Annexure-O
+  - name: Report any other cybersecurity incident to SEBI, CERT-In and NCIIPC, as applicable
+    hours: 24
+    trigger: Noticing the incident
+    source_ref: CSCRF RS.CO guidelines and Annexure-O
+controls:
+  - id: access
+    title: Strong sign-in and access reviews
+    summary: Critical access uses more than a password and rights are checked regularly.
+    areas: [identity]
+    keywords: [mfa, multi factor, 2sv, 2 step, phishing resistant, legacy authentication]
+    questions: [mfa_universal, mfa_exceptions, access_review, secret_rotation]
+  - id: access-logs
+    title: Access records and log collection
+    summary: Logs are on, gathered together and kept for the required period. CSCRF PR.AA.
+    areas: [logging]
+    keywords: [log, logging, audit, trail, cloudtrail, actiontrail, flow log]
+    questions: [log_central, log_retention_region, ntp_sync]
+  - id: monitoring
+    title: Security monitoring
+    summary: Alerts are watched, through a security operations centre where CSCRF calls for one. CSCRF DE.CM.
+    areas: [logging]
+    keywords: [alert, alarm, detector, guardduty, threat, monitoring, defender]
+    questions: [alert_triage]
+  - id: encryption
+    title: Encryption of data
+    summary: >-
+      Data is encrypted at rest and in transit. CSCRF PR.DS; small-size and self-certification
+      entities are excluded from this guideline.
+    areas: [data, network, devsecops_iac]
+    keywords: [encrypt, encrypted, encryption, tls, ssl, https, kms, cmk, key]
+  - id: network
+    title: Few open doors
+    summary: Internet-facing entry points are few and filtered.
+    areas: [network]
+    keywords: [ingress, public, internet, firewall, security group, security list, nsg, ssh, rdp, port]
+  - id: vulnerabilities
+    title: Testing and patching
+    summary: Vulnerability assessment and penetration tests are run and fixes are applied. CSCRF PR.MA and DE.CM.
+    areas: [containers, devsecops_iac]
+    keywords: [cve, vulnerability, vulnerabilities, vulnerable, patch, scan, scanning, outdated, version]
+    questions: [image_patching, iac_only_change]
+  - id: recovery
+    title: Backups and recovery
+    summary: Backups are protected and restoring from them is tested. CSCRF RC.IM and RC.RP.
+    areas: [incident_response, data]
+    keywords: [backup, recovery, snapshot, versioning]
+    questions: [backup_immutable, backup_restore_test]
+  - id: incidents
+    title: Incident response plan and reporting
+    summary: There is a tested plan that meets the 6 and 24 hour reporting times. CSCRF RS.CO.
+    areas: [incident_response]
+    questions: [ir_playbook, ir_6h_drill]
+  - id: suppliers
+    title: Suppliers and software parts
+    summary: Third-party providers are managed and a software bill of materials is kept. CSCRF GV.SC.
+    questions: [vendor_inventory]

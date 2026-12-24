@@ -1,0 +1,72 @@
+# Privacy Act (notifiable data breaches), SOCI Act (critical infrastructure), Cyber Security Act
+# (ransomware payments) and APRA CPS 234 (APRA-regulated entities).
+id: australia_cyber
+name: Australia cyber readiness
+region: Australia
+version: "Privacy Act 1988, SOCI Act 2018, Cyber Security Act 2024 and CPS 234"
+reviewed: "2026-12-24"
+summary: >-
+  Breach, critical infrastructure, ransomware payment and APRA reporting duties, with CPS 234
+  security controls. Each clock says who it applies to.
+sources:
+  - {title: "Privacy Act 1988, Part IIIC", url: "https://www.legislation.gov.au/C2004A03712/2026-12-10/2026-12-10/text/original/epub/OEBPS/document_1/document_1.html"}
+  - {title: "Security of Critical Infrastructure Act 2018", url: "https://www.legislation.gov.au/C2018A00029/2026-06-04/2026-06-04/text/1/epub/OEBPS/document_1/document_1.html"}
+  - {title: "Cyber Security Act 2024", url: "https://www.legislation.gov.au/C2024A00098/asmade/2024-11-29/text/2/epub/OEBPS/document_1/document_1.html"}
+  - {title: "Cyber Security (Ransomware Payment Reporting) Rules 2025", url: "https://www.legislation.gov.au/F2025L00278/latest/text"}
+  - {title: "APRA Prudential Standard CPS 234", url: "https://www.apra.gov.au/sites/default/files/cps_234_july_2019_for_public_release.pdf"}
+# None of these sets a log retention period that was found, so this pack sets none. The Privacy Act
+# asks for a notice "as soon as practicable" once a breach is notifiable, with no fixed hours.
+clocks:
+  - name: Report a significant-impact cyber incident (critical infrastructure responsible entities)
+    hours: 12
+    trigger: Becoming aware the incident is having a significant impact on the asset
+    source_ref: SOCI Act section 30BC
+  - name: Report a relevant-impact cyber incident (critical infrastructure responsible entities)
+    hours: 72
+    trigger: Becoming aware the incident is having a relevant impact on the asset
+    source_ref: SOCI Act section 30BD
+  - name: Report a ransomware payment (turnover above AUD 3 million, or SOCI Part 2B entities)
+    hours: 72
+    trigger: Making the payment, or learning that it was made
+    source_ref: Cyber Security Act 2024 section 27
+  - name: Notify APRA of a material information security incident (APRA-regulated entities)
+    hours: 72
+    trigger: Becoming aware of it, or of its notification to another regulator
+    source_ref: CPS 234 paragraph 35
+  - name: Notify APRA of a material control weakness that cannot be fixed in time (10 business days, shown as 14 days)
+    hours: 336
+    trigger: Becoming aware of the weakness
+    source_ref: CPS 234 paragraph 36
+  - name: Take reasonable steps to finish assessing a suspected data breach (Privacy Act entities, 30 days)
+    hours: 720
+    trigger: Suspecting an eligible data breach
+    source_ref: Privacy Act section 26WH
+controls:
+  - id: asset-controls
+    title: Controls that fit each information asset
+    summary: Assets are classified and protected to match how critical and sensitive they are. CPS 234 paragraphs 20 and 21.
+    areas: [data, network, identity, devsecops_iac]
+    keywords: [encrypt, encrypted, encryption, tls, kms, key, mfa, multi factor, ingress, public, firewall, security group, nsg, ssh, rdp]
+    questions: [mfa_universal, access_review, secret_rotation]
+  - id: detect
+    title: Finding incidents quickly
+    summary: Logs and alerts let incidents be noticed in time. CPS 234 paragraph 23.
+    areas: [logging]
+    keywords: [log, logging, audit, trail, cloudtrail, actiontrail, flow log, alert, alarm, guardduty, defender]
+    questions: [log_central, alert_triage]
+  - id: capability
+    title: Keeping up with weaknesses
+    summary: Security keeps pace with new vulnerabilities and threats, and controls are tested. CPS 234 paragraphs 17 and 27.
+    areas: [containers, devsecops_iac]
+    keywords: [cve, vulnerability, vulnerabilities, vulnerable, patch, scan, scanning, outdated, version]
+    questions: [image_patching]
+  - id: response
+    title: Response plans
+    summary: Plans for likely incidents are written and tested every year. CPS 234 paragraphs 24 to 26.
+    areas: [incident_response]
+    keywords: [backup, recovery, snapshot, versioning]
+    questions: [ir_playbook, ir_72h_breach, backup_restore_test]
+  - id: third-parties
+    title: Third parties
+    summary: The security of related and third parties that hold your assets is assessed. CPS 234 paragraphs 16 and 22.
+    questions: [vendor_inventory]
