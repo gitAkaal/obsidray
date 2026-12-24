@@ -105,7 +105,7 @@ class Finding(Strict):
     exposure: Exposure
     environment: Environment
     remediation: str = ""
-    effort_hours: float = Field(gt=0)
+    effort_hours: float = Field(gt=0, allow_inf_nan=False)
     control_tags: tuple[str, ...] = ()
 
 

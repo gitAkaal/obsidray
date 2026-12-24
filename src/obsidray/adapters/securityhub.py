@@ -32,6 +32,8 @@ class SecurityHubAdapter:
             if record.get("RecordState") == "ARCHIVED":
                 intake.warn("Archived Security Hub findings are left out.")
                 return
+            if not record["Resources"]:
+                raise ValueError("Resources is empty")
             service, checks = _checks(record)
             for resource in record["Resources"]:
                 shared = _shared(record, resource)
