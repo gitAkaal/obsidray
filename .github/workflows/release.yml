@@ -1,0 +1,43 @@
+name: release
+
+# Adds the built package and its signed provenance to a published GitHub release. It does not publish to PyPI.
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  attest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Build the wheel and source archive
+        run: |
+          python -m pip install build
+          python -m build
+      - name: Check that the tag matches the package version
+        run: test -f "dist/obsidray-${TAG#v}.tar.gz"
+      - id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/*
+      - name: Add the package and its provenance to the release
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp "$BUNDLE" "dist/obsidray-$TAG.intoto.jsonl"
+          gh release upload "$TAG" dist/*

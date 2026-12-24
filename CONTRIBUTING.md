@@ -16,6 +16,9 @@ ruff format --check .
 pytest -q
 ```
 
+Every pull request also gets CodeQL, a dependency check and a [Stalecut](https://github.com/gitAkaal/stalecut)
+report. Open the Stalecut job summary and remove any code your change left unused.
+
 Ground rules:
 
 - The tool stays offline: no network calls, telemetry, CDN links or API keys.
