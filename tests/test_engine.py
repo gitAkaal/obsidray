@@ -2,12 +2,12 @@
 
 import pytest
 
-from cloudrung.engine.compliance import assess_packs, collect_evidence, controls_by_item
-from cloudrung.engine.groups import group_findings
-from cloudrung.engine.prioritizer import build_roadmap
-from cloudrung.engine.retention import harmonize, regional_views
-from cloudrung.engine.scoring import FLOOR_NOTE, NO_DATA, score_areas, score_overall
-from cloudrung.models import (
+from obsidray.engine.compliance import assess_packs, collect_evidence, controls_by_item
+from obsidray.engine.groups import group_findings
+from obsidray.engine.prioritizer import build_roadmap
+from obsidray.engine.retention import harmonize, regional_views
+from obsidray.engine.scoring import FLOOR_NOTE, NO_DATA, score_areas, score_overall
+from obsidray.models import (
     Answer,
     AnsweredQuestion,
     Area,
@@ -17,7 +17,7 @@ from cloudrung.models import (
     Pack,
     Question,
 )
-from cloudrung.resources import load_mapping, load_weights, select_packs
+from obsidray.resources import load_mapping, load_weights, select_packs
 
 WEIGHTS = load_weights()
 AREAS = load_mapping().areas

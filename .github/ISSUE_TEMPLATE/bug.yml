@@ -1,5 +1,5 @@
 name: Something is wrong
-description: A crash, a wrong number, or a scanner file that cloudrung cannot read
+description: A crash, a wrong number, or a scanner file that Obsidray cannot read
 body:
   - type: markdown
     attributes:
@@ -17,8 +17,8 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: cloudrung, Python, operating system, and the scanner's name and version
-      placeholder: cloudrung 0.1.0, Python 3.12, Ubuntu 24.04, Prowler 5
+      description: Obsidray, Python, operating system, and the scanner's name and version
+      placeholder: Obsidray 0.1.0, Python 3.12, Ubuntu 24.04, Prowler 5
     validations:
       required: true
   - type: textarea

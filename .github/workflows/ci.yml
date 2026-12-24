@@ -26,5 +26,5 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest -q
-      - run: cloudrung demo --out demo-out
+      - run: obsidray demo --out demo-out
       - run: test -s demo-out/report.html

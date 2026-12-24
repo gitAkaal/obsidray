@@ -1,17 +1,20 @@
 """The command line, end to end: demo, build, exit codes and the answers file."""
 
 import csv
+import io
 import json
 
 import pytest
+from rich.console import Console
 from typer.testing import CliRunner
 
-from cloudrung import DISCLAIMER
-from cloudrung.adapters import ADAPTERS
-from cloudrung.answers import load_answers
-from cloudrung.cli import app
-from cloudrung.models import Answer, Area, Platform
-from cloudrung.resources import load_packs
+from obsidray import DISCLAIMER
+from obsidray.adapters import ADAPTERS
+from obsidray.answers import load_answers
+from obsidray.banner import print_banner
+from obsidray.cli import app
+from obsidray.models import Answer, Area, Platform
+from obsidray.resources import load_packs
 
 ROW = {"platform": "aws", "check_id": "root-mfa", "title": "Root MFA", "status": "fail"}
 
@@ -97,7 +100,7 @@ def test_build_reads_every_path_after_input(tmp_path, command):
     third = write_rows(tmp_path / "c.json", {**ROW, "platform": "azure"})
     result = run(command, "--input", first, second, third, "--org", "Acme", "--packs", "none")
     assert result.exit_code == 0, result.output
-    report = roadmap(tmp_path / "cloudrung-out")
+    report = roadmap(tmp_path / "obsidray-out")
     assert report["org"] == "Acme"
     assert report["totals"]["failed"] == 3
     assert report["compliance"] == []
@@ -107,7 +110,7 @@ def test_build_on_the_demo_inputs_gives_the_demo_scores(tmp_path):
     run("demo")
     result = run("build", "demo-out/inputs", "--answers", "demo-out/demo-answers.yaml")
     assert result.exit_code == 0, result.output
-    built, demo = roadmap(tmp_path / "cloudrung-out"), roadmap(tmp_path / "demo-out")
+    built, demo = roadmap(tmp_path / "obsidray-out"), roadmap(tmp_path / "demo-out")
     assert built["overall"] == demo["overall"]
     assert built["synthetic"] is False
 
@@ -128,7 +131,7 @@ def test_input_errors_exit_1_without_a_traceback(tmp_path, args):
     result = run("build", *args)
     assert result.exit_code == 1
     assert result.stderr.startswith("Error: ")
-    assert not (tmp_path / "cloudrung-out").exists()
+    assert not (tmp_path / "obsidray-out").exists()
 
 
 def test_fail_below_exits_3_but_still_writes_the_report(tmp_path):
@@ -188,3 +191,17 @@ def test_list_commands_show_every_pack_and_format():
     assert packs.exit_code == formats.exit_code == 0
     assert all(pack in packs.output for pack in load_packs())
     assert all(name in formats.output for name in ADAPTERS)
+
+
+def test_no_command_shows_the_help():
+    result = run()
+    assert result.exit_code == 0, result.output
+    assert DISCLAIMER in result.output
+    assert "list-packs" in result.output
+
+
+@pytest.mark.parametrize("terminal", [True, False])
+def test_logo_is_only_shown_on_a_terminal(terminal):
+    stream = io.StringIO()
+    print_banner(Console(file=stream, force_terminal=terminal))
+    assert ("Obsidray" in stream.getvalue()) == terminal

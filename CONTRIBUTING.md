@@ -25,7 +25,7 @@ Ground rules:
 
 ## Add an adapter
 
-1. Write `src/cloudrung/adapters/<name>.py` with one class:
+1. Write `src/obsidray/adapters/<name>.py` with one class:
 
    | Member | Job |
    |---|---|
@@ -33,7 +33,7 @@ Ground rules:
    | `detect(data)` | True only for this scanner's files. Look for keys no other scanner has |
    | `parse(data, intake)` | Yield one finding per check result. Loop with `intake.each(records, read)`, where `read` makes findings with `intake.build(fields, context=...)` |
 
-2. Add the class to the list in `src/cloudrung/adapters/__init__.py`. Files go to the first
+2. Add the class to the list in `src/obsidray/adapters/__init__.py`. Files go to the first
    adapter that recognises them, so keep `GenericAdapter` last.
 3. Add a small sample to `tests/test_adapters.py`, using its `parse(data)` helper.
 
@@ -44,8 +44,8 @@ leaves out `Match`). `trivy.py` is a good adapter to start from.
 
 ## Add a compliance pack
 
-A pack is one YAML file in `src/cloudrung/packs/`. No code changes. For example, a starting
-point for the EU NIS2 Directive, `src/cloudrung/packs/eu_nis2.yaml`:
+A pack is one YAML file in `src/obsidray/packs/`. No code changes. For example, a starting
+point for the EU NIS2 Directive, `src/obsidray/packs/eu_nis2.yaml`:
 
 ```yaml
 id: eu_nis2
@@ -84,9 +84,9 @@ controls:
 | `retention` | Optional log-keeping rules: `days`, `applies_to`, `basis`, `location`, `source_ref`. Use `basis: assumption` when the source gives no number |
 | `clocks` | Optional reporting deadlines in `hours` |
 | `controls` | Each needs `areas` with `keywords`, `tags` or `questions`, so evidence can reach it |
-| `questions` | Ids from `src/cloudrung/data/questionnaire.yaml` |
+| `questions` | Ids from `src/obsidray/data/questionnaire.yaml` |
 
 Write every title and summary in your own words. Never paste text from ISO, AICPA, CIS or
 other copyrighted standards, and never call a result "compliant". The real pack should cover
-more than this example. Check that yours loads with `cloudrung list-packs`, then run the tests:
+more than this example. Check that yours loads with `obsidray list-packs`, then run the tests:
 some of them state which regions the built-in packs cover, so update those too.

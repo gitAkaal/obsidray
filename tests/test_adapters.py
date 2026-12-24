@@ -2,10 +2,10 @@
 
 import pytest
 
-from cloudrung.adapters import ADAPTERS, detect_adapter
-from cloudrung.adapters.base import Intake
-from cloudrung.classify import Classifier
-from cloudrung.resources import Overrides, load_mapping
+from obsidray.adapters import ADAPTERS, detect_adapter
+from obsidray.adapters.base import Intake
+from obsidray.classify import Classifier
+from obsidray.resources import Overrides, load_mapping
 
 
 def parse(data):
@@ -324,7 +324,7 @@ def test_generic_rows():
 
 
 def test_generic_json():
-    _, [finding], _ = parse({"schema": "cloudrung/v1", "findings": [ROW | {"source": "nessus"}]})
+    _, [finding], _ = parse({"schema": "obsidray/v1", "findings": [ROW | {"source": "nessus"}]})
     assert finding.source == "nessus"
 
 

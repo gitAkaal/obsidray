@@ -5,11 +5,11 @@ import json
 
 import pytest
 
-from cloudrung.answers import load_answers, render_answers
-from cloudrung.models import Answer
-from cloudrung.pipeline import BuildOptions, build_report, load_data
-from cloudrung.report.exports import ACTION_COLUMNS, write_exports
-from cloudrung.resources import InputError
+from obsidray.answers import load_answers, render_answers
+from obsidray.models import Answer
+from obsidray.pipeline import BuildOptions, build_report, load_data
+from obsidray.report.exports import ACTION_COLUMNS, write_exports
+from obsidray.resources import InputError
 
 ROW = {"platform": "aws", "check_id": "root-mfa", "title": "Root MFA", "status": "fail"}
 IMAGE = {
@@ -62,7 +62,7 @@ def test_load_rejects_binary_missing_and_large_files(tmp_path, monkeypatch):
     with pytest.raises(InputError, match=r"^gone\.json: cannot be read") as caught:
         load_data(tmp_path / "gone.json")
     assert str(tmp_path) not in str(caught.value)
-    monkeypatch.setattr("cloudrung.pipeline.MAX_INPUT_BYTES", 1)
+    monkeypatch.setattr("obsidray.pipeline.MAX_INPUT_BYTES", 1)
     with pytest.raises(InputError, match="larger than"):
         load_data(binary)
 

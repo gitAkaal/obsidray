@@ -9,7 +9,7 @@ dist/
 # Reports and answers can hold real account data: never commit them.
 /demo-out/
 /out/
-/cloudrung-out/
+/obsidray-out/
 /answers.yaml
 
 # Local working notes and the internal review.

@@ -3,7 +3,7 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "cloudrung"
+name = "obsidray"
 version = "0.1.0"
 description = "Turn the security scanner reports you already have into a maturity score, a ranked fix-next roadmap and compliance readiness views, fully offline."
 readme = "README.md"
@@ -34,10 +34,10 @@ dependencies = [
 dev = ["pytest>=8", "ruff>=0.9"]
 
 [project.scripts]
-cloudrung = "cloudrung.cli:app"
+obsidray = "obsidray.cli:app"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/cloudrung"]
+packages = ["src/obsidray"]
 
 [tool.hatch.build.targets.sdist]
 include = ["src", "tests", "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "LICENSE", "NOTICE"]
@@ -57,5 +57,5 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RET", "ARG", "C901", "PLR0
 max-complexity = 10
 
 [tool.ruff.lint.per-file-ignores]
-"src/cloudrung/cli.py" = ["PLR0913", "B008"]  # one parameter per command-line option
+"src/obsidray/cli.py" = ["PLR0913", "B008"]  # one parameter per command-line option
 "tests/*" = ["S101"]

@@ -1,11 +1,11 @@
-<p align="center"><img src="docs/logo.svg" alt="cloudrung logo" width="120"></p>
+<p align="center"><img src="src/obsidray/templates/logo.webp" alt="Obsidray logo" width="120"></p>
 
-# cloudrung
+# Obsidray
 
 **Turn the security scanner reports you already have into a maturity score, a ranked
 fix-next roadmap and compliance readiness views. Fully offline.**
 
-Scanners give you thousands of findings. cloudrung reads their output and answers three
+Scanners give you thousands of findings. Obsidray reads their output and answers three
 questions: how mature are we, what do we fix first, and how ready are we for the rules that
 apply to us?
 
@@ -20,7 +20,7 @@ apply to us?
 > Technical readiness guidance only — not legal advice, audit certification, or a substitute
 > for a qualified assessor.
 
-![A cloudrung report on made-up data: overall maturity 2.6 of 5, with a score for each area](docs/report.png)
+![An Obsidray report on made-up data: overall maturity 2.6 of 5, with a score for each area](docs/report.png)
 
 **Who it is for:** the person who runs the scanners in a small or mid-size team and has to
 decide what gets fixed next, or explain progress to a manager or auditor.
@@ -34,14 +34,14 @@ issue. Records that repeat the same check on the same resource count once.
 ## Quick start
 
 You need Python 3.11 or later. The commands are tested on Linux; on Windows, use WSL.
-cloudrung is not on PyPI yet, so install it from a copy of this repository. Run this in its
+Obsidray is not on PyPI yet, so install it from a copy of this repository. Run this in its
 folder:
 
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
 pip install .
-cloudrung demo
+obsidray demo
 ```
 
 Open `demo-out/report.html` in a browser. The demo uses made-up data, and its scanner files are
@@ -51,16 +51,16 @@ in `demo-out/inputs` if you want to see what goes in.
 
 1. Run your scanners as usual and put the JSON, JS or CSV files in one folder.
 2. Answer the questionnaire for what scanners cannot see, such as incident drills and restore
-   tests. Use `cloudrung quiz` to answer in the terminal, or fill in a file:
+   tests. Use `obsidray quiz` to answer in the terminal, or fill in a file:
 
    ```bash
-   cloudrung init-answers
+   obsidray init-answers
    ```
 
 3. Build the report. This example uses the demo files as the reports folder:
 
    ```bash
-   cloudrung build demo-out/inputs --answers answers.yaml --org "Example Ltd" --out out
+   obsidray build demo-out/inputs --answers answers.yaml --org "Example Ltd" --out out
    ```
 
 Reports and answers describe your weak points. Keep them out of git and share them as
@@ -89,7 +89,7 @@ confidential.
 
 ## Scanner support
 
-cloudrung recognises the format by itself. Use `--format` with the name to force one.
+Obsidray recognises the format by itself. Use `--format` with the name to force one.
 
 | Name | Reads | Note |
 |---|---|---|
@@ -105,7 +105,7 @@ Use a CSV file with a header row, or JSON like this:
 
 ```json
 {
-  "schema": "cloudrung/v1",
+  "schema": "obsidray/v1",
   "findings": [
     {
       "platform": "aws",
@@ -136,12 +136,12 @@ Use a CSV file with a header row, or JSON like this:
 
 | Command | Does |
 |---|---|
-| `cloudrung demo` | Builds a report from made-up data. `--out` sets the folder (default `demo-out`) |
-| `cloudrung build` | Builds a report from your files. `cloudrung scan` is the same command |
-| `cloudrung init-answers` | Writes a blank answers file. `--out` or `-o` sets the file (default `answers.yaml`), `--force` overwrites |
-| `cloudrung quiz` | Asks the questions in the terminal. Same options as `init-answers` |
-| `cloudrung list-packs` | Lists the compliance packs |
-| `cloudrung list-adapters` | Lists the scanner formats |
+| `obsidray demo` | Builds a report from made-up data. `--out` sets the folder (default `demo-out`) |
+| `obsidray build` | Builds a report from your files. `obsidray scan` is the same command |
+| `obsidray init-answers` | Writes a blank answers file. `--out` or `-o` sets the file (default `answers.yaml`), `--force` overwrites |
+| `obsidray quiz` | Asks the questions in the terminal. Same options as `init-answers` |
+| `obsidray list-packs` | Lists the compliance packs |
+| `obsidray list-adapters` | Lists the scanner formats |
 
 Options for `build`:
 
@@ -150,11 +150,11 @@ Options for `build`:
 | `PATHS`, `--input`, `-i` | Scanner files or folders. `-i` can be repeated |
 | `--answers` | Questionnaire answers file. Works without scanner files too |
 | `--packs` | `all` (default), `none`, or ids such as `iso27001_ref,india_dpdp` |
-| `--out` | Output folder (default `cloudrung-out`) |
+| `--out` | Output folder (default `obsidray-out`) |
 | `--org` | Organisation name in the report |
 | `--format` | Read every input with this adapter |
 | `--config` | Overrides file, see below |
-| `--weights` | Your own copy of `src/cloudrung/data/scoring_weights.yaml` |
+| `--weights` | Your own copy of `src/obsidray/data/scoring_weights.yaml` |
 | `--fail-below` | Exit with code 3 when the maturity is lower, for CI. Input errors exit with code 1 |
 
 Set your own effort or area for a check with an overrides file:
@@ -208,7 +208,7 @@ Please read these limits before you rely on a pack:
 - Compare two reports to show progress
 - Publish on PyPI
 
-To see how cloudrung works inside, with diagrams, read [docs/architecture.md](docs/architecture.md).
+To see how Obsidray works inside, with diagrams, read [docs/architecture.md](docs/architecture.md).
 To add a scanner or a pack, see [CONTRIBUTING.md](CONTRIBUTING.md) and the
 [code of conduct](CODE_OF_CONDUCT.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md). To report a security
 problem, see [SECURITY.md](SECURITY.md).

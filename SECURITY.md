@@ -12,7 +12,7 @@ Only the latest release gets fixes.
 
 ## What matters most here
 
-cloudrung reads files that may be untrusted and writes an HTML report. These are treated as
+Obsidray reads files that may be untrusted and writes an HTML report. These are treated as
 vulnerabilities:
 
 - script or markup from an input file running in `report.html`

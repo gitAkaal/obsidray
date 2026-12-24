@@ -1,12 +1,12 @@
-# How cloudrung works
+# How Obsidray works
 
-This page is for anyone who wants to understand cloudrung or change it. You do not need to know
+This page is for anyone who wants to understand Obsidray or change it. You do not need to know
 the code first. Words in *italics* are explained in the [glossary](#glossary).
 
 ## What it does in one minute
 
 Security scanners produce long lists: thousands of lines saying "this passed" or "this failed".
-cloudrung reads those lists, plus your answers to a short questionnaire, and produces one report
+Obsidray reads those lists, plus your answers to a short questionnaire, and produces one report
 that says:
 
 1. **How mature are we?** A score from 0 to 5, overall and for each of nine areas.
@@ -19,7 +19,7 @@ scanners have already written.
 
 ## One finding, from input to report
 
-This example comes from the made-up data that `cloudrung demo` writes, so you can repeat it.
+This example comes from the made-up data that `obsidray demo` writes, so you can repeat it.
 
 A Prowler file, `inputs/prowler-aws.json`, says that the S3 bucket `s3-fail-001` in the account
 `demo-production` is open to the public.
@@ -52,22 +52,22 @@ flowchart LR
     user["You"]
 
     subgraph computer["Your computer, no network calls"]
-        cloudrung(["cloudrung"])
+        obsidray(["Obsidray"])
     end
 
     readers["People who read<br/>the report"]
 
-    scanners -- "result files (untrusted)" --> cloudrung
-    user -- "questionnaire answers,<br/>options" --> cloudrung
-    cloudrung -- "report.html<br/>roadmap.json<br/>actions.csv" --> readers
+    scanners -- "result files (untrusted)" --> obsidray
+    user -- "questionnaire answers,<br/>options" --> obsidray
+    obsidray -- "report.html<br/>roadmap.json<br/>actions.csv" --> readers
 
     classDef outside fill:#fde8e8,stroke:#b42318,color:#111
     classDef inside fill:#e6f4ea,stroke:#1e7b34,color:#111
     class scanners outside
-    class cloudrung inside
+    class obsidray inside
 ```
 
-Files go in and files come out. The scanners run separately, before cloudrung. Their files are
+Files go in and files come out. The scanners run separately, before Obsidray. Their files are
 treated as *untrusted*, because anyone who can name a cloud resource can put text into them. Nothing
 leaves your computer unless you share the report yourself.
 
@@ -125,7 +125,7 @@ flowchart TB
     class rules,weights,packs store
 ```
 
-Green shapes are steps, blue shapes are rule files that ship with cloudrung, and red shapes are
+Green shapes are steps, blue shapes are rule files that ship with Obsidray, and red shapes are
 input from outside. Solid arrows carry your data; dotted arrows carry rules. Nothing is stored
 between runs.
 
@@ -133,7 +133,7 @@ What protects the trust boundary:
 
 - Files over 300 MB are refused, and broken files give an error that names the file but does not
   print its contents.
-- ScoutSuite writes JavaScript files. cloudrung removes the first assignment and reads the rest as
+- ScoutSuite writes JavaScript files. Obsidray removes the first assignment and reads the rest as
   data; it never runs the script.
 - Every value must fit the models in `models.py`.
 - The HTML report escapes all text and blocks outside content. The CSV file disarms text that a
@@ -144,6 +144,7 @@ What protects the trust boundary:
 ```mermaid
 flowchart TB
     cli["cli.py<br/>commands you type"]
+    banner["banner.py<br/>logo in the terminal"]
     demo["demo.py<br/>made-up data"]
     pipeline["pipeline.py<br/>runs the steps in order"]
     report["report/<br/>exports.py, html.py"]
@@ -157,6 +158,7 @@ flowchart TB
     models["models.py<br/>the shape of all data"]
     yaml[("data/ and packs/<br/>YAML files")]
 
+    cli --> banner
     cli --> demo
     cli --> pipeline
     cli --> report
@@ -173,7 +175,7 @@ flowchart TB
 
     classDef code fill:#e6f4ea,stroke:#1e7b34,color:#111
     classDef store fill:#e8f0fe,stroke:#1a56b0,color:#111
-    class cli,demo,pipeline,report,adapters,classify,answers,engine,resources,models code
+    class cli,banner,demo,pipeline,report,adapters,classify,answers,engine,resources,models code
     class yaml store
 ```
 
@@ -181,7 +183,7 @@ An arrow means "uses". `cli.py` handles the commands, and `pipeline.py` decides 
 steps. The rules are kept in YAML files, so many changes need no Python. To keep the picture
 readable, some arrows are left out: almost every file also uses `models.py`.
 
-## 4. What happens when you run `cloudrung build`
+## 4. What happens when you run `obsidray build`
 
 ```mermaid
 sequenceDiagram
@@ -192,7 +194,7 @@ sequenceDiagram
     participant Engine as engine
     participant Report as report
 
-    You->>CLI: cloudrung build
+    You->>CLI: obsidray build
     CLI->>Pipe: build_report(options)
     Pipe->>Pipe: load rules, packs and answers
     loop each input file
@@ -213,7 +215,7 @@ sequenceDiagram
 
 All the thinking happens before anything is written: `build_report` returns one complete `Report`,
 and the writers only turn it into files. If two copies of a finding disagree, the failure is kept.
-`cloudrung demo` follows the same path; it just writes made-up inputs first.
+`obsidray demo` follows the same path; it just writes made-up inputs first.
 
 ## 5. The main data shapes
 
@@ -338,12 +340,12 @@ scanner file or `check_mapping.yaml`.
 
 ## Where to change what
 
-Paths are inside `src/cloudrung/`.
+Paths are inside `src/obsidray/`.
 
 | I want to | Change | Good to know |
 |---|---|---|
 | Read a new scanner | Add `adapters/<name>.py`, then list it in `adapters/__init__.py` | Keep `GenericAdapter` last: the first match wins. Add a sample to `tests/test_adapters.py`. |
-| Add a framework or law | Add one YAML file in `packs/` | No Python needed. Check it with `cloudrung list-packs`. Use your own wording, not text from the standard. |
+| Add a framework or law | Add one YAML file in `packs/` | No Python needed. Check it with `obsidray list-packs`. Use your own wording, not text from the standard. |
 | Change weights or levels | `data/scoring_weights.yaml` | For one run only, use `--weights` with your own file. |
 | Change a check's area or effort | `data/check_mapping.yaml` | For your own checks only, use `--config` with your own file. |
 | Change the questions | `data/questionnaire.yaml` | Packs refer to questions, so check them too. |

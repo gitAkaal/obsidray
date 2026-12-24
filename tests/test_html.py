@@ -2,14 +2,13 @@
 
 import json
 import re
-from pathlib import Path
 
 import pytest
 from typer.testing import CliRunner
 
-from cloudrung import DISCLAIMER
-from cloudrung.cli import app
-from cloudrung.resources import PACKAGE, load_packs
+from obsidray import DISCLAIMER
+from obsidray.cli import app
+from obsidray.resources import load_packs
 
 ATTACK = "<script>alert('x')</script><img src=x onerror=alert(1)>"
 
@@ -30,7 +29,7 @@ def test_page_loads_nothing_from_the_network(demo_page):
     assert demo_page.startswith("<!DOCTYPE html>")
     assert "default-src 'none'" in demo_page
     loaders = re.findall(r"<script.*?</script>|<link[^>]*>|<img[^>]*>", demo_page, re.DOTALL)
-    assert len(loaders) == 2
+    assert len(loaders) == 3
     assert not re.search(r"https?://", "".join(loaders))
     assert not re.search(r"@import|url\((?!#)", demo_page)
 
@@ -65,7 +64,7 @@ def test_scanner_text_is_escaped(tmp_path, monkeypatch):
     page = page_for(monkeypatch, tmp_path, "build", "--input", "rows.json", "--org", f'"{ATTACK}')
     assert "&lt;script&gt;alert(" in page
     assert page.count("<script") == 1
-    assert "<img" not in page
+    assert page.count("<img") == 1
     assert "Synthetic data." not in page
 
 
@@ -76,8 +75,3 @@ def test_page_renders_without_packs_or_failures(tmp_path, monkeypatch):
     assert "No actions:" in page
     assert "No compliance pack was selected." in page
     assert "No question was answered." in page
-
-
-def test_both_logo_files_are_identical():
-    docs_logo = Path(__file__).parents[1] / "docs" / "logo.svg"
-    assert docs_logo.read_bytes() == PACKAGE.joinpath("templates/logo.svg").read_bytes()
