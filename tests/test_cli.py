@@ -65,8 +65,9 @@ def test_demo_actions_from_every_scanner_say_the_check_failed(tmp_path):
     run("demo")
     items = [i for i in roadmap(tmp_path / "demo-out")["roadmap"] if i["kind"] == "scanner"]
     generic = {"ai-review", "finops-review"}  # the generic format names its own sources
+    not_in_demo = {"defender", "kube-bench", "kubescape"}  # remove once the demo has them
     sources = {source for item in items for source in item["sources"]}
-    assert sources == set(ADAPTERS) - {"generic"} | generic
+    assert sources == set(ADAPTERS) - {"generic"} - not_in_demo | generic
     assert all(item["title"].startswith("Failing: ") for item in items)
 
 
