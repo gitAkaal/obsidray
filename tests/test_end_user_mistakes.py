@@ -160,10 +160,12 @@ def test_out_is_a_file(tmp_path):
 @pytest.mark.parametrize("option", ["--answers", "--config", "--weights"])
 def test_wrong_settings_file_is_explained(tmp_path, option):
     write_rows(tmp_path / "scan.json", ROW)
-    (tmp_path / "bad.yaml").write_text("answers: 5\nareas: 5\nlevels: 5\n", encoding="utf-8")
+    text = "answers: private-note\nareas: private-note\nlevels: private-note\n"
+    (tmp_path / "bad.yaml").write_text(text, encoding="utf-8")
     result = run("build", "scan.json", option, "bad.yaml")
     assert result.exit_code == 1
     assert "validation error" not in result.stderr
+    assert "private-note" not in result.stderr
 
 
 @pytest.mark.parametrize(

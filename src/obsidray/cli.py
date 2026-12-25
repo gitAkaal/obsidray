@@ -18,6 +18,7 @@ from obsidray.demo import write_demo
 from obsidray.engine.scoring import MAX_SCORE
 from obsidray.models import Answer, Report
 from obsidray.pipeline import BuildOptions, build_report
+from obsidray.redact import safe_text
 from obsidray.report.exports import write_exports
 from obsidray.report.html import write_html
 from obsidray.report.save import check_demo_folder, compare_with_last, last_report, staged
@@ -215,7 +216,7 @@ def _print_table(title: str, columns: Iterable[str], rows: Iterable[Iterable[obj
 
 def _clean(text: str) -> str:
     """Drop control characters, so scanner text cannot send commands to the terminal."""
-    return "".join(char if char.isprintable() else " " for char in text)
+    return "".join(char if char.isprintable() else " " for char in safe_text(text))
 
 
 def _number(score: float | None) -> str:

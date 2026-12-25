@@ -15,7 +15,7 @@ SEVERITY_NAMES = {
 LEAKED_VALUE_REMEDY = (
     "Revoke and rotate the secret, remove it from history, and load it from a secret manager."
 )
-MALFORMED = (KeyError, TypeError, AttributeError, ValueError, IndexError)
+MALFORMED = (KeyError, TypeError, AttributeError, ValueError, IndexError, RecursionError)
 
 
 class Intake:

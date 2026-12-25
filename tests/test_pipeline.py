@@ -8,7 +8,7 @@ import pytest
 from obsidray.answers import load_answers, render_answers
 from obsidray.models import Answer
 from obsidray.pipeline import BuildOptions, build_report, load_data
-from obsidray.report.exports import ACTION_COLUMNS, write_exports
+from obsidray.report.exports import ACTION_COLUMNS, _safe_cell, write_exports
 from obsidray.resources import InputError
 
 ROW = {"platform": "aws", "check_id": "root-mfa", "title": "Root MFA", "status": "fail"}
@@ -204,3 +204,11 @@ def test_exports_from_sample_inputs(tmp_path):
     assert {"Failing: Root MFA", 'Failing: =HYPERLINK("http://x")'} <= summaries
     cells = [cell for action in actions for cell in action.values()]
     assert not any(cell.startswith(("=", "+", "-", "@", "\t", "\r")) for cell in cells)
+
+
+@pytest.mark.parametrize(
+    ("text", "safe"),
+    [("x;=1+1", "x;'=1+1"), ('x;"=1+1"', 'x;\'"=1+1"'), ("x\t+1", "x\t'+1")],
+)
+def test_a_formula_inside_a_cell_is_neutralised(text, safe):
+    assert _safe_cell(text) == safe

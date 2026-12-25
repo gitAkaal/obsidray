@@ -83,7 +83,7 @@ jobs:
           python-version: "3.12"
       - name: Install
         run: |
-          pip install checkov
+          pip install checkov==3.4.17
           pip install "git+https://github.com/gitAkaal/obsidray@COMMIT"
       - name: Scan
         run: |

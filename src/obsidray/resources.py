@@ -21,6 +21,8 @@ from obsidray.models import (
 PACKAGE = files("obsidray")
 GLOBAL_REGION = "Global"
 
+MAX_YAML_BYTES = 1024 * 1024
+
 
 class InputError(Exception):
     """A problem with a file or option that the user can fix."""
@@ -106,7 +108,9 @@ def reason_of(error: Exception) -> str:
     """Why data could not be read, without the values pydantic would quote from it."""
     if isinstance(error, ValidationError):
         problems = error.errors(include_input=False)
-        return "; ".join(f"{'.'.join(map(str, p['loc']))}: {p['msg']}" for p in problems)
+        return "; ".join(
+            f"{'.'.join(map(str, p['loc']))}: {p['msg']}".removeprefix(": ") for p in problems
+        )
     return str(error) if isinstance(error, ValueError) else f"{type(error).__name__}: {error}"
 
 
@@ -114,17 +118,25 @@ def parse_yaml(text: str, model: Any, name: str) -> Any:
     """Parse YAML text into `model`, with an error message that names the file."""
     try:
         return TypeAdapter(model).validate_python(yaml.safe_load(text))
-    except yaml.YAMLError as error:
-        raise InputError(f"{name} is not valid: {error}") from error
     except ValidationError as error:
         raise InputError(f"{name} is not valid: {reason_of(error)}") from error
+    except yaml.YAMLError as error:
+        # The library's own message quotes the text, and these files can hold private text.
+        raise InputError(f"{name} is not valid YAML: {type(error).__name__}") from error
 
 
 def read_user_yaml(path: Path, model: Any) -> Any:
     try:
+        if path.stat().st_size > MAX_YAML_BYTES:
+            raise InputError(f"{path.name} is larger than {MAX_YAML_BYTES // 1024} KB")
         text = path.read_text(encoding="utf-8-sig")
+        # Aliases let a few lines expand into gigabytes, and these files never need them.
+        if any(isinstance(event, yaml.AliasEvent) for event in yaml.parse(text)):
+            raise InputError(f"{path.name} is not valid: YAML aliases are not allowed")
     except (OSError, UnicodeDecodeError) as error:
         raise InputError(f"Cannot read {path}: {error}") from error
+    except (yaml.YAMLError, RecursionError) as error:
+        raise InputError(f"{path.name} is not valid YAML: {type(error).__name__}") from error
     return parse_yaml(text, model, path.name)
 
 
