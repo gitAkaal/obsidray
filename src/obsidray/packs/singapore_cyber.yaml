@@ -5,7 +5,7 @@ id: singapore_cyber
 name: Singapore cyber readiness
 region: Singapore
 version: "PDPA breach guide of 15 March 2021, CCoP for CII 2026, MAS Notice FSM-N05"
-reviewed: "2026-12-24"
+reviewed: "2026-12-25"
 summary: >-
   Data breach, critical information infrastructure and bank incident duties. Each clock says who
   it applies to.
@@ -60,7 +60,9 @@ controls:
     keywords: [ingress, public, internet, firewall, security group, security list, nsg, ssh, rdp, port]
   - id: encryption
     title: Keys and encryption
-    summary: Sensitive information is encrypted and keys are protected. CCoP clauses 5.11 and 5.17.
+    summary: >-
+      Remote connections and sensitive information on portable devices and removable media are
+      strongly encrypted, and keys are protected. CCoP clauses 5.7.2, 5.11.4 and 5.17.
     areas: [data, network, devsecops_iac]
     keywords: [encrypt, encrypted, encryption, tls, ssl, https, kms, cmk, key]
   - id: vulnerabilities

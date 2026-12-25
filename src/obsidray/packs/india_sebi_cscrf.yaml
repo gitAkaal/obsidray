@@ -4,7 +4,7 @@ id: india_sebi_cscrf
 name: SEBI CSCRF readiness
 region: India
 version: "CSCRF of 20 August 2024, with technical clarifications of 28 August 2025"
-reviewed: "2026-12-24"
+reviewed: "2026-12-25"
 summary: >-
   Cyber resilience controls, two-year access records and incident reporting within 6 and 24 hours
   for SEBI regulated entities.

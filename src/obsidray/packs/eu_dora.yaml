@@ -2,7 +2,7 @@ id: eu_dora
 name: DORA readiness
 region: EU
 version: "Regulation (EU) 2022/2554, with Delegated Regulation (EU) 2025/301 for reporting times"
-reviewed: "2026-12-24"
+reviewed: "2026-12-25"
 summary: Digital operational resilience for EU financial entities. For those that are also NIS2 essential or important entities, DORA is the sector-specific act (Article 1(2)).
 sources:
   - title: "Regulation (EU) 2022/2554 (DORA) on EUR-Lex"
