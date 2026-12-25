@@ -1,0 +1,86 @@
+# PDPA breach notice (organisations), the CSA Code of Practice for critical information
+# infrastructure (CII owners) and MAS Notice FSM-N05 (banks). Other financial institutions have
+# their own MAS notices. Longer CII report times are not stated in the sources, so are left out.
+id: singapore_cyber
+name: Singapore cyber readiness
+region: Singapore
+version: "PDPA breach guide of 15 March 2021, CCoP for CII 2026, MAS Notice FSM-N05"
+reviewed: "2026-12-24"
+summary: >-
+  Data breach, critical information infrastructure and bank incident duties. Each clock says who
+  it applies to.
+sources:
+  - {title: "PDPC guide on managing and notifying data breaches", url: "https://www.pdpc.gov.sg/-/media/files/pdpc/pdf-files/other-guides/guide-on-managing-and-notifying-data-breaches-under-the-pdpa-15-mar-2021.pdf"}
+  - {title: "CSA Cybersecurity Code of Practice for CII 2026", url: "https://isomer-user-content.by.gov.sg/36/8b555ddb-16ab-486c-9fda-e12197a4e320/Cybersecurity%20Code%20of%20Practice%20(2026).pdf"}
+  - {title: "CSA press release on the Cybersecurity (Amendment) Act, 31 October 2025", url: "https://www.csa.gov.sg/news-events/press-releases/provisions-in-the-cybersecurity--amendment--act-to-come-into-force-on-31-october-2025/"}
+  - {title: "MAS Notice FSM-N05", url: "https://www.mas.gov.sg/regulation/notices/notice-fsm-n05"}
+retention:
+  - days: 365
+    applies_to: Logs of critical information infrastructure (CII owners)
+    basis: rule
+    source_ref: CCoP 2026 clause 6.1.4(c)
+clocks:
+  - name: Notify MAS of a relevant incident (banks)
+    hours: 1
+    trigger: Discovering the incident
+    source_ref: MAS Notice FSM-N05 paragraph 7
+  - name: Report suspected APT and certain disruption incidents (CII owners, including non-interconnected systems they control)
+    hours: 2
+    trigger: Becoming aware of the incident
+    source_ref: CSA press release of 31 October 2025
+  - name: Notify the PDPC of a notifiable data breach (3 calendar days; organisations)
+    hours: 72
+    trigger: Deciding that the breach is notifiable
+    source_ref: PDPC data breach guide
+  - name: Send MAS the root cause and impact analysis (banks, 14 days)
+    hours: 336
+    trigger: Discovering the incident
+    source_ref: MAS Notice FSM-N05 paragraph 8
+  - name: Assess whether a data breach is notifiable (organisations, 30 days)
+    hours: 720
+    trigger: Having credible grounds to believe a breach occurred
+    source_ref: PDPC data breach guide
+controls:
+  - id: access
+    title: Privileged and remote access
+    summary: Privileged and remote access use more than a password and accounts are reviewed. CCoP clauses 5.2, 5.3 and 5.7.
+    areas: [identity]
+    keywords: [mfa, multi factor, 2sv, 2 step, phishing resistant, legacy authentication]
+    questions: [mfa_universal, mfa_exceptions, access_review, secret_rotation]
+  - id: logs
+    title: Logging and monitoring
+    summary: Logs are collected, kept for a year and watched for threats. CCoP clauses 6.1 and 6.2.
+    areas: [logging]
+    keywords: [log, logging, audit, trail, cloudtrail, actiontrail, flow log, alert, alarm, guardduty, defender]
+    questions: [log_central, log_retention_region, alert_triage]
+  - id: network
+    title: Separated and limited networks
+    summary: Networks are split up and access between and into them is limited. CCoP clauses 5.5 and 5.6.
+    areas: [network]
+    keywords: [ingress, public, internet, firewall, security group, security list, nsg, ssh, rdp, port]
+  - id: encryption
+    title: Keys and encryption
+    summary: Sensitive information is encrypted and keys are protected. CCoP clauses 5.11 and 5.17.
+    areas: [data, network, devsecops_iac]
+    keywords: [encrypt, encrypted, encryption, tls, ssl, https, kms, cmk, key]
+  - id: vulnerabilities
+    title: Patching and testing
+    summary: Patches are managed and systems are assessed for vulnerabilities. CCoP clauses 5.10 and 5.14.
+    areas: [containers, devsecops_iac]
+    keywords: [cve, vulnerability, vulnerabilities, vulnerable, patch, scan, scanning, outdated, version]
+    questions: [image_patching]
+  - id: incidents
+    title: Incident response plan
+    summary: There is a written and exercised plan for incidents. CCoP clauses 7.1 and 7.3.
+    areas: [incident_response]
+    questions: [ir_playbook, ir_72h_breach]
+  - id: recovery
+    title: Backups and restoration
+    summary: Backups are kept and restoring them is tested. CCoP clause 8.1.
+    areas: [incident_response, data]
+    keywords: [backup, recovery, snapshot, versioning]
+    questions: [backup_immutable, backup_restore_test]
+  - id: suppliers
+    title: Outsourcing
+    summary: Outsourced providers are managed for security. CCoP clause 3.10.
+    questions: [vendor_inventory]

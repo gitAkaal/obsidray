@@ -1,0 +1,64 @@
+# UK GDPR (anyone handling personal data) and the NIS Regulations 2018 (operators of essential
+# services). The Cyber Security and Resilience Bill had not received Royal Assent, so it is left out.
+# Digital service providers under NIS regulation 12 are not covered here.
+id: uk_cyber
+name: UK GDPR and NIS readiness
+region: UK
+version: "UK GDPR Articles 32 and 33, NIS Regulations 2018 regulations 10 and 11"
+reviewed: "2026-12-24"
+summary: Security duties and 72-hour breach and incident reports for UK organisations.
+sources:
+  - {title: "UK GDPR Article 32", url: "https://www.legislation.gov.uk/eur/2016/679/article/32"}
+  - {title: "UK GDPR Article 33", url: "https://www.legislation.gov.uk/eur/2016/679/article/33"}
+  - {title: "NIS Regulations 2018, regulation 10", url: "https://www.legislation.gov.uk/uksi/2018/506/regulation/10"}
+  - {title: "NIS Regulations 2018, regulation 11", url: "https://www.legislation.gov.uk/uksi/2018/506/regulation/11"}
+# Neither sets a fixed log retention period, so this pack sets none.
+clocks:
+  - name: Notify the Information Commission of a personal data breach, unless it is unlikely to risk people's rights
+    hours: 72
+    trigger: A controller becoming aware of the breach
+    source_ref: UK GDPR Article 33(1)
+  - name: Notify the competent authority of a NIS incident (operators of essential services)
+    hours: 72
+    trigger: Becoming aware that a NIS incident has occurred
+    source_ref: NIS Regulations 2018, regulation 11
+controls:
+  - id: encryption
+    title: Encryption
+    summary: Personal data is encrypted where that fits the risk. UK GDPR Article 32(1)(a).
+    areas: [data, network, devsecops_iac]
+    keywords: [encrypt, encrypted, encryption, tls, ssl, https, kms, cmk, key]
+  - id: access
+    title: Access control
+    summary: Only the right people can reach systems and data. UK GDPR Article 32, NIS regulation 10.
+    areas: [identity]
+    keywords: [mfa, multi factor, 2sv, 2 step, phishing resistant, legacy authentication]
+    questions: [mfa_universal, mfa_exceptions, access_review, secret_rotation]
+  - id: logs-on
+    title: Logs and monitoring
+    summary: Activity is logged and watched so incidents are noticed and explained. NIS regulation 10.
+    areas: [logging]
+    keywords: [log, logging, audit, trail, cloudtrail, actiontrail, flow log, alert, alarm, guardduty, defender]
+    questions: [log_central, alert_triage]
+  - id: network
+    title: Few open doors
+    summary: Internet-facing entry points are few and filtered. NIS regulation 10.
+    areas: [network]
+    keywords: [ingress, public, internet, firewall, security group, security list, nsg, ssh, rdp, port]
+  - id: vulnerabilities
+    title: Weaknesses found and fixed
+    summary: Security is tested and vulnerabilities are fixed. UK GDPR Article 32(1)(d).
+    areas: [containers, devsecops_iac]
+    keywords: [cve, vulnerability, vulnerabilities, vulnerable, patch, scan, scanning, outdated, version]
+    questions: [image_patching]
+  - id: continuity
+    title: Availability and recovery
+    summary: Data and service can be restored after an incident. UK GDPR Article 32(1)(c).
+    areas: [incident_response, data]
+    keywords: [backup, recovery, snapshot, versioning]
+    questions: [backup_immutable, backup_restore_test]
+  - id: incidents
+    title: Incident and breach process
+    summary: There is a plan that can report within 72 hours.
+    areas: [incident_response]
+    questions: [ir_playbook, ir_72h_breach]
