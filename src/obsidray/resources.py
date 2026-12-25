@@ -22,6 +22,7 @@ PACKAGE = files("obsidray")
 GLOBAL_REGION = "Global"
 
 MAX_YAML_BYTES = 1024 * 1024
+MAX_YAML_DEPTH = 20
 
 
 class InputError(Exception):
@@ -115,7 +116,8 @@ def parse_yaml(text: str, model: Any, name: str) -> Any:
             for problem in error.errors(include_input=False)
         )
         raise InputError(f"{name} is not valid: {problems}") from error
-    except yaml.YAMLError as error:
+    # A ValueError is a date or number that Python cannot hold, such as 2020-13-45.
+    except (yaml.YAMLError, ValueError) as error:
         raise InputError(f"{name} is not valid YAML: {type(error).__name__}") from error
 
 
@@ -124,14 +126,24 @@ def read_user_yaml(path: Path, model: Any) -> Any:
         if path.stat().st_size > MAX_YAML_BYTES:
             raise InputError(f"{path.name} is larger than {MAX_YAML_BYTES // 1024} KB")
         text = path.read_text(encoding="utf-8-sig")
-        # Aliases let a few lines expand into gigabytes, and these files never need them.
-        if any(isinstance(event, yaml.AliasEvent) for event in yaml.parse(text)):
-            raise InputError(f"{path.name} is not valid: YAML aliases are not allowed")
+        _check_yaml_shape(text, path.name)
     except (OSError, UnicodeDecodeError) as error:
         raise InputError(f"Cannot read {path}: {error}") from error
-    except (yaml.YAMLError, RecursionError) as error:
+    except yaml.YAMLError as error:
         raise InputError(f"{path.name} is not valid YAML: {type(error).__name__}") from error
     return parse_yaml(text, model, path.name)
+
+
+def _check_yaml_shape(text: str, name: str) -> None:
+    """Refuse what makes a small file slow or huge to load, and these files never need."""
+    depth = 0
+    for event in yaml.parse(text):
+        if isinstance(event, yaml.AliasEvent):
+            raise InputError(f"{name} is not valid: YAML aliases are not allowed")
+        depth += isinstance(event, yaml.CollectionStartEvent)
+        depth -= isinstance(event, yaml.CollectionEndEvent)
+        if depth > MAX_YAML_DEPTH:
+            raise InputError(f"{name} is not valid: nested more than {MAX_YAML_DEPTH} levels")
 
 
 def read_bundled(relative: str) -> str:

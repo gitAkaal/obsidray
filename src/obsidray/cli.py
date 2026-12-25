@@ -159,7 +159,7 @@ def _input_errors() -> Iterator[None]:
 
 
 def _check_overwrite(path: Path, force: bool) -> None:
-    if path.exists() and not force:
+    if (path.exists() or path.is_symlink()) and not force:
         raise InputError(f"{path} already exists. Use --force to overwrite it.")
 
 
