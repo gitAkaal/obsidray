@@ -21,6 +21,17 @@ vulnerabilities:
 - a secret value from a scanner file showing up in any output
 - any network request made by the tool or by the report
 
+## What the tool does, and its limits
+
+- **Secrets:** common key, token and password formats are replaced before anything is written.
+  Unusual formats and passwords shorter than 8 characters can get through. The organisation name
+  and input file names are shown as given. Check a report before you share it.
+- **Trust in the input:** a forged scanner file can claim that checks passed and raise the score.
+  Use only files from a source you trust.
+- **Files:** links inside an input folder are followed, and a new run replaces the earlier report in
+  the output folder. Use a separate output folder for each report you want to keep.
+- **Report:** its content security policy allows only its own script and blocks network requests.
+
 ## Handling your own data
 
 Reports, exports and answers files describe your weak points. Store and share them as

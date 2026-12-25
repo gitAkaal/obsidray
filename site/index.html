@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Obsidray: know what to fix first in your cloud</title>
 <meta name="description" content="Obsidray turns the security scanner reports you already have into a maturity score, a ranked list of fixes and compliance readiness views. Open source and fully offline.">
@@ -26,6 +28,7 @@
     <nav aria-label="Main">
       <a href="#ranking">Ranking</a>
       <a href="#scanners">Scanners</a>
+      <a href="#security">Security</a>
       <a href="#install">Install</a>
       <a href="https://github.com/gitAkaal/obsidray">GitHub</a>
     </nav>
@@ -169,6 +172,22 @@
       <p>It copes with large exports too: a generated file of 50,000 findings takes about
         5 seconds on a laptop.</p>
     </div>
+  </section>
+
+  <section class="wrap safety" id="security">
+    <h2>Built to handle untrusted files</h2>
+    <dl>
+      <div><dt>Input cannot run in the report</dt>
+        <dd>Text from scanner files is escaped, and the report allows only its own script.</dd></div>
+      <div><dt>Known key formats are removed</dt>
+        <dd>Common keys, tokens and passwords are replaced before a file is written. Unusual ones can
+          get through, so check a report before you share it.</dd></div>
+      <div><dt>Spreadsheets stay plain</dt>
+        <dd>Formulas hidden in a finding are neutralised in the CSV export.</dd></div>
+      <div><dt>Builds use pinned packages</dt>
+        <dd>The packages used to test and build Obsidray are checked by hash.</dd></div>
+    </dl>
+    <p><a href="https://github.com/gitAkaal/obsidray/blob/main/SECURITY.md">Read the protections and their limits</a></p>
   </section>
 
   <section class="band" id="install">

@@ -1,9 +1,23 @@
 <p align="center"><img src="src/obsidray/templates/logo.webp" alt="Obsidray logo" width="120"></p>
 
-# Obsidray
+<h1 align="center">Obsidray</h1>
 
-**Turn the security scanner reports you already have into a maturity score, a ranked
-fix-next roadmap and compliance readiness views. Fully offline.**
+<p align="center"><strong>Know what to fix first in your cloud.</strong><br>
+Turn the scanner reports you already have into a maturity score, a ranked list of fixes
+and compliance readiness views. Fully offline.</p>
+
+<p align="center">
+<a href="https://github.com/gitAkaal/obsidray/actions/workflows/ci.yml"><img src="https://github.com/gitAkaal/obsidray/actions/workflows/ci.yml/badge.svg?branch=main" alt="Test status"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-1d4f91" alt="Licence: Apache 2.0"></a>
+<img src="https://img.shields.io/badge/python-3.11%2B-1d4f91" alt="Python 3.11 or later">
+</p>
+
+<p align="center">
+<a href="https://gitakaal.github.io/obsidray/sample/report.html">Open a sample report</a> ·
+<a href="https://gitakaal.github.io/obsidray/">Website</a> ·
+<a href="#quick-start">Quick start</a> ·
+<a href="SECURITY.md">Security</a>
+</p>
 
 Scanners give you thousands of findings. Obsidray reads their output and answers three
 questions: how mature are we, what do we fix first, and how ready are we for the rules that
@@ -26,13 +40,22 @@ apply to us?
 **Who it is for:** the person who runs the scanners in a small or mid-size team and has to
 decide what gets fixed next, or explain progress to a manager or auditor.
 
-**Early version:** totals were checked against public sample files of the scanners below, except
-Microsoft Defender for Cloud, Kubescape and kube-bench. Those three readers follow the documented
-formats and were tested only on small made-up files, not on real output.
-The Prowler, Checkov and Security Hub samples are small, and the Prowler ones carry no ISO 27001 or
-SOC 2 tags.
-Compare the totals in your first report with your scanner's own, and report any difference as an
-issue. Records that repeat the same check on the same resource count once.
+**Early version:** compare the totals in your first report with your scanner's own.
+[Scanner support](#scanner-support) says how each reader was checked.
+
+## Built to handle untrusted files
+
+A list of your weak points deserves care, and so do the files it comes from.
+
+| Risk | What Obsidray does |
+|---|---|
+| Findings leaving your computer | Makes no network calls, and the report loads nothing from the internet |
+| Script hidden in a scanner file | Escapes input, and the report's content security policy allows only its own script |
+| Formulas hidden in a finding | Neutralises them in `actions.csv` before a spreadsheet opens it |
+| Keys and tokens in finding text | Replaces the common formats it knows before writing any output |
+| Tampered dependencies | Pins the packages its own tests and builds use by hash |
+
+This lowers the risk but does not remove it. [SECURITY.md](SECURITY.md) lists the limits.
 
 ## Quick start
 
@@ -93,6 +116,14 @@ confidential.
 | Data quality | What was guessed, and how many records could not be read |
 
 ## Scanner support
+
+Totals were checked against public sample files of the scanners listed here, except
+Microsoft Defender for Cloud, Kubescape and kube-bench. Those three readers follow the documented
+formats and were tested only on small made-up files, not on real output.
+The Prowler, Checkov and Security Hub samples are small, and the Prowler ones carry no ISO 27001 or
+SOC 2 tags.
+Compare the totals in your first report with your scanner's own, and report any difference as an
+issue. Records that repeat the same check on the same resource count once.
 
 Obsidray recognises the format by itself. Use `--format` with the name to force one.
 

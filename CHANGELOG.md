@@ -14,6 +14,8 @@ First version.
 - Writes an offline HTML report, JSON and CSV.
 - Skips records it cannot read and lists them in the report, instead of stopping.
 - `--fail-below` stops a pipeline when the maturity is too low or a report file cannot be read.
+- Handles untrusted scanner files: input is escaped, the report allows only its own script,
+  spreadsheet formulas are neutralised, and common key and password formats are removed.
 - Totals checked against public sample files of Prowler, Trivy, ScoutSuite, Maester, ScubaGear,
   ScubaGoggles, Checkov and AWS Security Hub. The Defender for Cloud, Kubescape and kube-bench
   readers are not yet checked on real output.
