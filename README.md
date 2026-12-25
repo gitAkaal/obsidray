@@ -52,7 +52,8 @@ A list of your weak points deserves care, and so do the files it comes from.
 | Findings leaving your computer | Makes no network calls, and the report loads nothing from the internet |
 | Script hidden in a scanner file | Escapes input, and the report's content security policy allows only its own script |
 | Formulas hidden in a finding | Neutralises them in `actions.csv` before a spreadsheet opens it |
-| Keys and tokens in finding text | Replaces the common formats it knows before writing any output |
+| Keys, tokens and passwords in finding text | Replaces the common formats it knows before writing any output |
+| Scanner files changed after the scan | Stops when a file does not match your `--checksums` list, and shows each file's SHA-256 in the report |
 | Tampered dependencies | Pins the packages its own tests and builds use by hash |
 
 This lowers the risk but does not remove it. [SECURITY.md](SECURITY.md) lists the limits.
@@ -196,6 +197,7 @@ Options for `build`:
 | `--format` | Read every input with this adapter |
 | `--config` | Overrides file, see below |
 | `--weights` | Your own copy of `src/obsidray/data/scoring_weights.yaml` |
+| `--checksums` | List of SHA-256 checksums from `sha256sum` or `Get-FileHash`. Stops when a scanner file is not in it, or one in it is missing |
 | `--fail-below` | Exit with code 3 when the maturity is lower, for CI. Input errors exit with code 1, and so does a file in a folder that cannot be read |
 
 To build a report every day or in a pipeline, see [Daily reports and CI/CD](docs/daily-and-ci.md).

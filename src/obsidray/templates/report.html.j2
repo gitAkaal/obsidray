@@ -256,8 +256,8 @@
   <div class="panel">
     {% if report.inputs %}
     <div class="scroll" tabindex="0"><table>
-      <thead><tr><th>Input file</th><th>Read as</th><th class="num">Findings</th></tr></thead>
-      <tbody>{% for source in report.inputs %}<tr><td><code>{{ source.file }}</code></td><td>{{ source.adapter }}</td><td class="num">{{ "{:,}".format(source.findings) }}</td></tr>{% endfor %}</tbody>
+      <thead><tr><th>Input file</th><th>Read as</th><th class="num">Findings</th><th>SHA-256</th></tr></thead>
+      <tbody>{% for source in report.inputs %}<tr><td><code>{{ source.file }}</code></td><td>{{ source.adapter }}</td><td class="num">{{ "{:,}".format(source.findings) }}</td><td><code>{{ source.sha256 }}</code></td></tr>{% endfor %}</tbody>
     </table></div>
     {% else %}
     <p>No scanner files were read.</p>

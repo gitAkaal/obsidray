@@ -43,7 +43,7 @@ An item is one check, so it counts as fixed only when no resource fails it any m
 | Exit code | Meaning | Report files |
 |---|---|---|
 | 0 | At or above the limit | Written |
-| 1 | An input is missing, empty or not readable | Not written |
+| 1 | An input is missing, empty, not readable, or does not match `--checksums` | Not written |
 | 2 | Wrong command-line option | Not written |
 | 3 | Below the limit, or no score | Written |
 
@@ -57,6 +57,25 @@ Three cases to know before you block a release on it:
   always only a warning.
 - **Scanners that list only failures** score 0.0 until they are clean, so a limit above 0 allows no
   failure at all.
+
+### Detect changed scanner files
+
+A forged scanner file can raise the score. If scan files pass through a shared folder or another
+job, make a list of checksums right after the scan:
+
+```bash
+sha256sum scans/*.json > SHA256SUMS
+```
+
+In PowerShell:
+
+```powershell
+Get-FileHash scans\*.json | Format-List > SHA256SUMS
+```
+
+Then build with `--checksums SHA256SUMS`. A changed, added or missing scanner file stops the build
+with exit code 1. Keep the list where someone who can change the scans cannot change it, such as in
+the output of the scan job. It does not prove that the scanner itself was honest.
 
 ### GitHub Actions example
 

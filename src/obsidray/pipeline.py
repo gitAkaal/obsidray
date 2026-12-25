@@ -9,6 +9,7 @@ from collections import Counter
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
@@ -47,9 +48,9 @@ MAX_INPUT_FILES = 1000
 INPUT_SUFFIXES = {".json", ".js", ".csv"}
 # Files people often have a scan in that cannot be read.
 UNREAD_SUFFIXES = {".gz", ".jsonl", ".log", ".ndjson", ".tgz", ".txt", ".xlsx", ".xml", ".zip"}
+UTF16_MARKS = (codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)
 WRONG_CONTENT = {
-    codecs.BOM_UTF16_LE: "saved as UTF-16. Save it again as UTF-8",
-    codecs.BOM_UTF16_BE: "saved as UTF-16. Save it again as UTF-8",
+    **dict.fromkeys(UTF16_MARKS, "saved as UTF-16. Save it again as UTF-8"),
     b"\x1f\x8b": "a compressed file. Unpack it first",
     b"PK\x03\x04": "a zip file or an Excel workbook. Unpack it, or save the sheet as CSV",
     b"<": "an HTML or XML page. Export the scan as JSON",
@@ -58,6 +59,7 @@ RESCAN_HINT = (
     "If the scanner is an old version, such as Prowler 2 or Trivy 0.19, "
     "scan again with a current one"
 )
+CHECKSUM = re.compile(r"(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])")
 JS_ASSIGNMENT = re.compile(r"^\s*(?:var\s+|const\s+)?[A-Za-z_]\w*\s*=\s*")
 
 
@@ -66,7 +68,8 @@ class BuildOptions:
     """What the user chose.
 
     `adapter` forces one scanner format for every input. `strict` stops at an unusable file in a
-    folder, which is otherwise skipped with a warning.
+    folder, which is otherwise skipped with a warning. So does `checksums`, a list of the SHA-256
+    checksums that the inputs must have.
     """
 
     inputs: tuple[Path, ...] = ()
@@ -77,6 +80,7 @@ class BuildOptions:
     overrides: Path | None = None
     weights: Path | None = None
     strict: bool = False
+    checksums: Path | None = None
     synthetic: bool = False
 
 
@@ -99,7 +103,7 @@ def build_report(options: BuildOptions) -> Report:
     evidence = collect_evidence(packs, groups, answers)
     return Report(
         tool_version=__version__,
-        org=options.org,
+        org=safe_text(options.org),
         generated_at=datetime.now(UTC).isoformat(timespec="seconds"),
         synthetic=options.synthetic,
         disclaimer=DISCLAIMER,
@@ -117,16 +121,24 @@ def build_report(options: BuildOptions) -> Report:
     )
 
 
-def load_data(path: Path) -> Any:
-    """Parsed JSON (also when assigned to a JavaScript variable), or a CSV file's rows.
+def read_file(path: Path) -> bytes:
+    """The file's content.
 
     Error messages give the file name only, because they can end up in a shared report.
     """
     try:
         with path.open("rb") as stream:  # a pipe or device reports no size, so count what is read
             content = stream.read(MAX_INPUT_BYTES + 1)
-        if len(content) > MAX_INPUT_BYTES:
-            raise InputError(f"{_shown(path)}: larger than {MAX_INPUT_BYTES // 1024**2} MB")
+    except OSError as error:
+        raise InputError(f"{_shown(path)}: cannot be read ({error.strerror})") from error
+    if len(content) > MAX_INPUT_BYTES:
+        raise InputError(f"{_shown(path)}: larger than {MAX_INPUT_BYTES // 1024**2} MB")
+    return content
+
+
+def load_data(path: Path, content: bytes) -> Any:
+    """Parsed JSON (also when assigned to a JavaScript variable), or a CSV file's rows."""
+    try:
         beginning = content.removeprefix(codecs.BOM_UTF8).lstrip()
         for start, problem in WRONG_CONTENT.items():
             if beginning.startswith(start):
@@ -138,8 +150,6 @@ def load_data(path: Path) -> Any:
                 raise InputError(f"{_shown(path)}: the CSV file has no findings.")
             return rows
         return json.loads(JS_ASSIGNMENT.sub("", text).rstrip().removesuffix(";"))
-    except OSError as error:
-        raise InputError(f"{_shown(path)}: cannot be read ({error.strerror})") from error
     except (ValueError, RecursionError, csv.Error) as error:
         # Prowler 2 writes one JSON record per line, which the parser reports as extra data.
         hint = f". {RESCAN_HINT}" if "Extra data" in str(error) else ""
@@ -149,18 +159,23 @@ def load_data(path: Path) -> Any:
 def _read_inputs(options: BuildOptions, intake: Intake) -> tuple[list[Finding], list[InputSummary]]:
     if options.adapter and options.adapter not in ADAPTERS:
         raise InputError(f"Unknown format: {options.adapter}. Available: {', '.join(ADAPTERS)}")
+    expected = _read_checksums(options.checksums)
     findings: list[Finding] = []
     seen: set[str] = set()
     inputs: list[InputSummary] = []
     for path, named in _within_limits(_files(options.inputs, intake)):
         try:
-            data = load_data(path)
+            content = read_file(path)
+            checksum = sha256(content).hexdigest()
+            if expected and checksum not in expected:
+                raise InputError(f"{_shown(path)}: its checksum is not in the --checksums list.")
+            data = load_data(path, content)
             adapter = ADAPTERS[options.adapter] if options.adapter else _detect(path, data)
             parsed = _parse(path, data, adapter, intake)
             if not parsed:
                 _check_format(path, data, adapter)
         except InputError as error:
-            if named or options.strict or intake.full:
+            if named or options.strict or options.checksums or intake.full:
                 raise
             intake.warn(f"Skipped {error}")
             continue
@@ -176,15 +191,41 @@ def _read_inputs(options: BuildOptions, intake: Intake) -> tuple[list[Finding], 
             )
         seen |= ids
         findings += parsed
-        inputs.append(InputSummary(file=_shown(path), adapter=adapter.name, findings=len(parsed)))
+        inputs.append(
+            InputSummary(
+                file=_shown(path), adapter=adapter.name, findings=len(parsed), sha256=checksum
+            )
+        )
     if options.inputs and not inputs:
         raise InputError("No scanner output found in the given folders.")
+    _check_all_read(expected, inputs)
     return findings, inputs
 
 
+def _read_checksums(path: Path | None) -> set[str]:
+    """Every SHA-256 checksum in a list from `sha256sum`, `shasum` or `Get-FileHash`."""
+    if path is None:
+        return set()
+    content = read_file(path)
+    # PowerShell 5 saves redirected output as UTF-16.
+    encoding = "utf-16" if content.startswith(UTF16_MARKS) else "utf-8"
+    checksums = set(CHECKSUM.findall(content.decode(encoding, errors="replace").lower()))
+    if not checksums:
+        raise InputError(f"{_shown(path)}: no SHA-256 checksums in this file.")
+    return checksums
+
+
+def _check_all_read(expected: set[str], inputs: list[InputSummary]) -> None:
+    if missing := expected - {source.sha256 for source in inputs}:
+        raise InputError(
+            f"No input file has these checksums from the --checksums list: "
+            f"{some_of(sorted(missing))}. A scanner file is missing or was changed."
+        )
+
+
 def _shown(path: Path) -> str:
-    """The file name, with `?` for bytes that are not UTF-8 and so cannot be written out."""
-    return path.name.encode(errors="replace").decode()
+    """The file name, as it can be written out."""
+    return safe_text(path.name)
 
 
 def _files(paths: Iterable[Path], intake: Intake) -> Iterator[tuple[Path, bool]]:

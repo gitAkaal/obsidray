@@ -290,6 +290,7 @@ class InputSummary(Strict):
     file: str
     adapter: str
     findings: int
+    sha256: str
 
 
 class Totals(Strict):

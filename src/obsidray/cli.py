@@ -74,6 +74,10 @@ def build(
     adapter: Annotated[
         str | None, typer.Option("--format", help="Read every input with this adapter.")
     ] = None,
+    checksums: Annotated[
+        Path | None,
+        typer.Option(help="SHA-256 list the inputs must match, such as from sha256sum."),
+    ] = None,
     config: Annotated[Path | None, typer.Option(help="Overrides file.")] = None,
     weights: Annotated[Path | None, typer.Option(help="Scoring weights file.")] = None,
     fail_below: Annotated[
@@ -93,6 +97,7 @@ def build(
         overrides=config,
         weights=weights,
         strict=fail_below is not None,
+        checksums=checksums,
     )
     with _input_errors():
         if not org.strip():

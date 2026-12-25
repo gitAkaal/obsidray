@@ -24,10 +24,12 @@ vulnerabilities:
 ## What the tool does, and its limits
 
 - **Secrets:** common key, token and password formats are replaced before anything is written.
-  Unusual formats and passwords shorter than 8 characters can get through. The organisation name
-  and input file names are shown as given. Check a report before you share it.
+  Unusual formats can get through, and so can a password in a sentence, without quotes or an equals
+  sign, that has no digit or is shorter than 6 characters. Check a report before you share it.
 - **Trust in the input:** a forged scanner file can claim that checks passed and raise the score.
-  Use only files from a source you trust.
+  Use only files from a source you trust. With `--checksums` the report stops when a scanner file
+  was changed, added or removed after the list was made. That does not prove the scanner itself was
+  honest, and it helps only when an attacker cannot change the list too. Answers are not covered.
 - **Files:** links inside an input folder are followed, and a new run replaces the earlier report in
   the output folder. Use a separate output folder for each report you want to keep.
 - **Size:** memory grows with the input: about 600 MB for 50,000 findings. For very large accounts,

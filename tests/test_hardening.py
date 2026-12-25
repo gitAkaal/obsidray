@@ -136,6 +136,8 @@ def test_secrets_reach_no_report(tmp_path, secret):
         "arn:aws:ssm:eu-west-1:123456789012:parameter/db/password:prod-db-1",
         "Ensure 'password: required' is set, and basic authentication is off",
         "https://docs.example.com:8443/guide",
+        "https://host:8443/a?x=b@c",
+        "password=true",
         "First line\n\tSecond line, à la carte, हिन्दी",
     ],
 )
@@ -165,9 +167,11 @@ def test_html_allows_only_its_own_script(tmp_path):
         ("password=", "ab,cd12345"),
         ("pwd=", "correcthorsebattery"),
         ("MasterUserPassword=", "hunter2hunter2"),
-        ('"clientSecret": "', "hunter2hunter2"),
-        ('"accessToken": "', "hunter2hunter2"),
-        ('"SecretAccessKey": "', "hunter2hunter2"),
+        ("password=", "ab1"),
+        ("password == ", "ab1"),
+        ("secret => ", "ab1"),
+        ("token := ", "ab1"),
+        ("passphrase: ", "hunter2hunter2"),
         ("--password ", "hunter2hunter2"),
         ("net use /password:", "hunter2hunter2"),
         ("postgres://", "admin:letmeinplease"),
@@ -185,13 +189,99 @@ def test_secret_shapes_are_redacted(before, value):
     assert safe_text(before + value + after) == f"{before}[redacted]{after}"
 
 
+@pytest.mark.parametrize(
+    ("before", "value", "after"),
+    [
+        ('"clientSecret": "', "hunter2hunter2", '", "id": 1'),
+        ('"accessToken": "', "ab1", '" in user data'),
+        ('password="', "two words; and 'more'", '" in user data'),
+        ("password: '", 'say "hi" now', "' in user data"),
+        ('password="', 'a\\"b c', '" in user data'),
+        ('{\\"password\\": \\"', "two words", '\\", \\"id\\": 1}'),
+        ('{"name": "DB_PASSWORD", "value": "', "ab1", '"}'),
+        ("postgres://", "admin:let/me@in", "@db.example/x"),
+    ],
+)
+def test_quoted_and_address_passwords_are_redacted_whole(before, value, after):
+    clean = safe_text(before + value + after)
+    assert clean == f"{before}[redacted]{after}"
+    assert safe_text(clean) == clean
+
+
+def test_organisation_and_file_names_are_redacted(tmp_path):
+    scan = write(tmp_path / "password=hunter2.json", [ROW])
+    report = build_report(BuildOptions(inputs=(scan,), org="Shop token=ab1"))
+    assert "hunter2" not in report.model_dump_json()
+    assert report.org == "Shop token=[redacted]"
+
+
+@pytest.fixture
+def scans(tmp_path):
+    folder = tmp_path / "scans"
+    folder.mkdir()
+    write(folder / "aws.json", [ROW])
+    write(folder / "k8s.json", [ROW | {"platform": "kubernetes"}])
+    return folder
+
+
+def checked(folder, listed):
+    return build_report(BuildOptions(inputs=(folder,), checksums=listed))
+
+
+def digests(folder):
+    return [sha256(path.read_bytes()).hexdigest() for path in sorted(folder.iterdir())]
+
+
+@pytest.mark.parametrize("encoding", ["utf-8", "utf-16"])
+def test_matching_checksums_are_accepted_and_reported(scans, encoding):
+    listed = scans.parent / "SHA256SUMS"
+    lines = [f"{digest.upper()}  scan.json\n" for digest in digests(scans)]
+    listed.write_text("".join(lines), encoding=encoding)
+    report = checked(scans, listed)
+    assert [source.sha256 for source in report.inputs] == digests(scans)
+    write_html(report, scans.parent)
+    page = (scans.parent / "report.html").read_text(encoding="utf-8")
+    assert all(digest in page for digest in digests(scans))
+
+
+def test_a_changed_added_or_removed_scan_stops_the_report(scans):
+    listed = scans.parent / "SHA256SUMS"
+    listed.write_text("\n".join(digests(scans)), encoding="utf-8")
+    added = write(scans / "zzz.json", [ROW | {"status": "pass"}])
+    with pytest.raises(InputError, match=r"^zzz\.json: its checksum is not in"):
+        checked(scans, listed)
+    added.unlink()
+    original = (scans / "aws.json").read_bytes()
+    write(scans / "aws.json", [ROW | {"status": "pass"}])
+    with pytest.raises(InputError, match=r"^aws\.json: its checksum is not in"):
+        checked(scans, listed)
+    (scans / "aws.json").unlink()
+    with pytest.raises(InputError, match=f"{sha256(original).hexdigest()}.*missing"):
+        checked(scans, listed)
+
+
+def test_a_checksum_list_without_checksums_stops_the_command(scans):
+    listed = scans.parent / "SHA256SUMS"
+    listed.write_text("a" * 65, encoding="utf-8")
+    out = scans.parent / "out"
+    command = ["build", str(scans), "--checksums", str(listed), "--out", str(out)]
+    result = CliRunner().invoke(app, command)
+    assert result.exit_code == 1
+    assert "no SHA-256 checksums" in result.output
+    assert not out.exists()
+
+
 def test_a_pgp_private_key_is_redacted():
     kind = "PGP PRIVATE KEY BLOCK-----"
     assert safe_text(f"a -----BEGIN {kind}\nabc\n-----END {kind} b") == "a [redacted] b"
 
 
 @pytest.mark.parametrize("clean", [safe_text, _safe_cell])
-@pytest.mark.parametrize("part", ["eyJ-", "\n", ' "', "password ", "://a:", "-----BEGIN "])
+@pytest.mark.parametrize(
+    "part",
+    ["eyJ-", "\n", ' "', "password ", "://a:", "-----BEGIN "]
+    + ['password="', 'password\\"', "\\", "password: a", '"name", "value"', "://a:b@"],
+)
 def test_repeated_text_does_not_hang(clean, part):
     started = time.perf_counter()
     clean(part * 100_000)

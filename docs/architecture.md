@@ -135,6 +135,8 @@ What protects the trust boundary:
   print its contents.
 - ScoutSuite writes JavaScript files. Obsidray removes the first assignment and reads the rest as
   data; it never runs the script.
+- With `--checksums`, a scanner file that is not in the user's list stops the report before it is
+  parsed.
 - Every value must fit the models in `models.py`.
 - The HTML report escapes all text and blocks outside content. The CSV file disarms text that a
   spreadsheet would run as a formula.
