@@ -12,8 +12,9 @@ license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "akaal" }]
 keywords = [
-    "security", "cspm", "maturity", "compliance", "dpdp", "cert-in", "nis2", "hipaa", "pci-dss",
-    "prowler", "trivy", "checkov", "security-hub",
+    "security", "cspm", "maturity", "compliance", "dpdp", "cert-in", "nis2", "dora", "hipaa",
+    "pci-dss", "prowler", "trivy", "checkov", "security-hub", "defender-for-cloud", "kubescape",
+    "kube-bench",
 ]
 classifiers = [
     "Development Status :: 3 - Alpha",

@@ -109,6 +109,22 @@ securityhub:
   - {id: SQS.1, resource: AwsSqsQueue, title: SQS queues are encrypted at rest, severity: MEDIUM, fix: Turn on server-side encryption for the queues, passed: 11, failed: 2}
   - {id: DynamoDB.2, resource: AwsDynamoDbTable, title: DynamoDB tables have point-in-time recovery, severity: MEDIUM, fix: Turn on point-in-time recovery for the production tables, passed: 6, failed: 3}
 
+defender:
+  - {id: 00000000-0000-4000-8000-0000000000d1, resource: Microsoft.KeyVault/vaults, title: Key vaults have purge protection, severity: Medium, fix: Turn on purge protection for each key vault, passed: 9, failed: 4}
+  - {id: 00000000-0000-4000-8000-0000000000d2, resource: Microsoft.Sql/servers, title: SQL servers have an Entra administrator, severity: High, fix: Set an Entra administrator on each SQL server, passed: 5, failed: 2}
+  - {id: 00000000-0000-4000-8000-0000000000d3, resource: Microsoft.Web/sites, title: Web apps accept HTTPS only, severity: Medium, fix: Turn on HTTPS only for each web app, passed: 13}
+
+# `excepted` resources failed, but the team accepted the risk in Kubescape.
+kubescape:
+  - {id: C-0030, title: Namespaces limit traffic with network policies, severity: Medium, passed: 9, failed: 6}
+  - {id: C-0034, title: Service account tokens are not mounted by default, severity: Medium, passed: 21, failed: 8, excepted: 2}
+  - {id: C-0038, title: Pods do not share the host process namespace, severity: High, passed: 31}
+
+kube_bench:
+  - {id: 1.2.1, node: master, title: The API server refuses anonymous requests, status: FAIL, fix: Set anonymous-auth to false on the API server}
+  - {id: 1.2.16, node: master, title: The API server writes an audit log, status: PASS, fix: Set an audit log path on the API server}
+  - {id: 4.2.6, node: node, title: The kubelet protects kernel defaults, status: WARN, fix: Set protectKernelDefaults to true}
+
 # Rows of the generic CSV format, one file per key.
 generic:
   ai:

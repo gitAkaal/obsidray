@@ -61,6 +61,21 @@ def test_unchecked_results_are_manual(status):
     assert findings[0].status.value == "manual"
 
 
+@pytest.mark.parametrize(
+    ("status", "sub_status", "expected"),
+    [
+        ("passed", "w/exceptions", "manual"),
+        ("passed", "irrelevant", "manual"),
+        ("passed", "", "pass"),
+        ("failed", "w/exceptions", "fail"),
+    ],
+)
+def test_a_pass_with_a_reason_is_not_a_real_pass(status, sub_status, expected):
+    record = control() | {"status": {"status": status, "subStatus": sub_status}}
+    _, findings, _ = parse(report(record))
+    assert findings[0].status.value == expected
+
+
 def test_values_from_the_cluster_are_never_copied():
     _, findings, _ = parse(report(control()))
     assert "secret" not in findings[0].model_dump_json()

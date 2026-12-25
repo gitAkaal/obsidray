@@ -14,7 +14,7 @@
 <meta property="og:title" content="Obsidray: know what to fix first in your cloud">
 <meta property="og:description" content="Turn scanner reports into a maturity score, a ranked list of fixes and compliance readiness views. Open source and fully offline.">
 <meta property="og:image" content="https://gitakaal.github.io/obsidray/report.png">
-<meta property="og:image:alt" content="An Obsidray report on made-up data, with an overall maturity of 2.7 of 5">
+<meta property="og:image:alt" content="An Obsidray report on made-up data, with an overall maturity of 2.8 of 5">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
@@ -65,12 +65,12 @@
         <path fill="#fff" fill-opacity=".22" d="M484 167 616 140 634 180Z"/>
       </svg>
       <dl>
-        <div class="steel"><dt>How mature are we?</dt><dd>2.7 of 5, Developing</dd></div>
+        <div class="steel"><dt>How mature are we?</dt><dd>2.8 of 5, Developing</dd></div>
         <div class="amber"><dt>What do we fix first?</dt><dd>Turn on MFA for the root user</dd></div>
         <div class="cream"><dt>How ready are we for the rules?</dt><dd>ISO 27001 50%, CERT-In 70%</dd></div>
       </dl>
     </div>
-    <figcaption>1,143 scanner findings in, three answers out. These results come from the built-in
+    <figcaption>1,256 scanner findings in, three answers out. These results come from the built-in
       demo, which uses a made-up company.</figcaption>
   </figure>
 </div>
@@ -81,35 +81,35 @@
       <h2>Every rank shows its working</h2>
       <p>Serious, exposed and widespread problems come first, and quick fixes move up a little.
         You can explain the order to a manager without taking the tool’s word for it. These are the
-        top five of 63 actions in the demo.</p>
+        top five of 68 actions in the demo.</p>
     </div>
     <ol class="ranks">
       <li><details open>
         <summary><span class="fix">Turn on MFA for the root user</span><span>Critical, AWS</span><span>1 affected</span><span>2 hours</span></summary>
-        <dl class="sum"><div><dt>Severity</dt><dd>10</dd></div><div><dt>Exposure</dt><dd>× 1</dd></div><div><dt>Environment</dt><dd>× 1.3</dd></div><div><dt>Compliance reach</dt><dd>× 1.9</dd></div><div><dt>Area gap</dt><dd>× 1.58</dd></div><div><dt>Affected</dt><dd>× 1</dd></div><div><dt>Effort</dt><dd>÷ √2</dd></div><div class="total"><dt>Priority</dt><dd>27.6</dd></div></dl>
+        <dl class="sum"><div><dt>Severity</dt><dd>10</dd></div><div><dt>Exposure</dt><dd>× 1</dd></div><div><dt>Environment</dt><dd>× 1.3</dd></div><div><dt>Compliance reach</dt><dd>× 2</dd></div><div><dt>Area gap</dt><dd>× 1.56</dd></div><div><dt>Affected</dt><dd>× 1</dd></div><div><dt>Effort</dt><dd>÷ √2</dd></div><div class="total"><dt>Priority</dt><dd>28.68</dd></div></dl>
       </details></li>
       <li><details>
         <summary><span class="fix">Turn on S3 Block Public Access for the account</span><span>Critical, AWS</span><span>3 affected</span><span>3 hours</span></summary>
-        <dl class="sum"><div><dt>Severity</dt><dd>10</dd></div><div><dt>Exposure</dt><dd>× 1.5</dd></div><div><dt>Environment</dt><dd>× 1.3</dd></div><div><dt>Compliance reach</dt><dd>× 1.6</dd></div><div><dt>Area gap</dt><dd>× 1.14</dd></div><div><dt>Affected</dt><dd>× 1.24</dd></div><div><dt>Effort</dt><dd>÷ √3</dd></div><div class="total"><dt>Priority</dt><dd>25.46</dd></div></dl>
-      </details></li>
-      <li><details>
-        <summary><span class="fix">Require MFA for every console user</span><span>High, AWS</span><span>9 affected</span><span>3 hours</span></summary>
-        <dl class="sum"><div><dt>Severity</dt><dd>7</dd></div><div><dt>Exposure</dt><dd>× 1</dd></div><div><dt>Environment</dt><dd>× 1.3</dd></div><div><dt>Compliance reach</dt><dd>× 1.9</dd></div><div><dt>Area gap</dt><dd>× 1.58</dd></div><div><dt>Affected</dt><dd>× 1.48</dd></div><div><dt>Effort</dt><dd>÷ √3</dd></div><div class="total"><dt>Priority</dt><dd>23.34</dd></div></dl>
+        <dl class="sum"><div><dt>Severity</dt><dd>10</dd></div><div><dt>Exposure</dt><dd>× 1.5</dd></div><div><dt>Environment</dt><dd>× 1.3</dd></div><div><dt>Compliance reach</dt><dd>× 1.8</dd></div><div><dt>Area gap</dt><dd>× 1.14</dd></div><div><dt>Affected</dt><dd>× 1.24</dd></div><div><dt>Effort</dt><dd>÷ √3</dd></div><div class="total"><dt>Priority</dt><dd>28.65</dd></div></dl>
       </details></li>
       <li><details>
         <summary><span class="fix">Close port 22 to the internet and use Session Manager</span><span>High, AWS</span><span>6 affected</span><span>3 hours</span></summary>
-        <dl class="sum"><div><dt>Severity</dt><dd>7</dd></div><div><dt>Exposure</dt><dd>× 1.5</dd></div><div><dt>Environment</dt><dd>× 1.3</dd></div><div><dt>Compliance reach</dt><dd>× 1.5</dd></div><div><dt>Area gap</dt><dd>× 1.24</dd></div><div><dt>Affected</dt><dd>× 1.39</dd></div><div><dt>Effort</dt><dd>÷ √3</dd></div><div class="total"><dt>Priority</dt><dd>20.38</dd></div></dl>
+        <dl class="sum"><div><dt>Severity</dt><dd>7</dd></div><div><dt>Exposure</dt><dd>× 1.5</dd></div><div><dt>Environment</dt><dd>× 1.3</dd></div><div><dt>Compliance reach</dt><dd>× 2</dd></div><div><dt>Area gap</dt><dd>× 1.24</dd></div><div><dt>Affected</dt><dd>× 1.39</dd></div><div><dt>Effort</dt><dd>÷ √3</dd></div><div class="total"><dt>Priority</dt><dd>27.17</dd></div></dl>
       </details></li>
       <li><details>
-        <summary><span class="fix">Turn off public blob access on each storage account</span><span>High, Azure</span><span>5 affected</span><span>3 hours</span></summary>
-        <dl class="sum"><div><dt>Severity</dt><dd>7</dd></div><div><dt>Exposure</dt><dd>× 1.5</dd></div><div><dt>Environment</dt><dd>× 1.3</dd></div><div><dt>Compliance reach</dt><dd>× 1.4</dd></div><div><dt>Area gap</dt><dd>× 1.14</dd></div><div><dt>Affected</dt><dd>× 1.35</dd></div><div><dt>Effort</dt><dd>÷ √3</dd></div><div class="total"><dt>Priority</dt><dd>16.98</dd></div></dl>
+        <summary><span class="fix">Require MFA for every console user</span><span>High, AWS</span><span>9 affected</span><span>3 hours</span></summary>
+        <dl class="sum"><div><dt>Severity</dt><dd>7</dd></div><div><dt>Exposure</dt><dd>× 1</dd></div><div><dt>Environment</dt><dd>× 1.3</dd></div><div><dt>Compliance reach</dt><dd>× 2</dd></div><div><dt>Area gap</dt><dd>× 1.56</dd></div><div><dt>Affected</dt><dd>× 1.48</dd></div><div><dt>Effort</dt><dd>÷ √3</dd></div><div class="total"><dt>Priority</dt><dd>24.26</dd></div></dl>
+      </details></li>
+      <li><details>
+        <summary><span class="fix">Limit the rule to the identity-aware proxy range</span><span>High, Google Cloud</span><span>2 affected</span><span>3 hours</span></summary>
+        <dl class="sum"><div><dt>Severity</dt><dd>7</dd></div><div><dt>Exposure</dt><dd>× 1.5</dd></div><div><dt>Environment</dt><dd>× 1.3</dd></div><div><dt>Compliance reach</dt><dd>× 2</dd></div><div><dt>Area gap</dt><dd>× 1.24</dd></div><div><dt>Affected</dt><dd>× 1.15</dd></div><div><dt>Effort</dt><dd>÷ √3</dd></div><div class="total"><dt>Priority</dt><dd>22.48</dd></div></dl>
       </details></li>
     </ol>
   </section>
 
   <section class="band">
     <div class="wrap report">
-      <a href="sample/report.html"><img src="report.png" width="1200" height="800" loading="lazy" alt="The sample report: overall maturity 2.7 of 5, with a score for each area"></a>
+      <a href="sample/report.html"><img src="report.png" width="1200" height="800" loading="lazy" alt="The sample report: overall maturity 2.8 of 5, with a score for each area"></a>
       <div>
         <h2>One report people can read, two files tools can use</h2>
         <dl class="files">
@@ -137,6 +137,9 @@
         <tr><th scope="row">ScoutSuite</th><td>JS or JSON results</td></tr>
         <tr><th scope="row">Checkov</th><td>JSON, run without <code>--quiet</code></td></tr>
         <tr><th scope="row">AWS Security Hub</th><td>Findings as JSON (ASFF). They can repeat Prowler’s and count twice</td></tr>
+        <tr><th scope="row">Microsoft Defender for Cloud</th><td>Assessments as JSON</td></tr>
+        <tr><th scope="row">Kubescape</th><td>JSON, format version 2. It can repeat Trivy’s cluster findings and count twice</td></tr>
+        <tr><th scope="row">kube-bench</th><td>JSON results</td></tr>
         <tr><th scope="row">Anything else</th><td>A CSV or JSON file in the <a href="https://github.com/gitAkaal/obsidray#generic-schema">generic format</a></td></tr>
       </tbody>
     </table>
@@ -149,9 +152,12 @@
         what scanners cannot see, such as incident drills and restore tests.</p>
       <ul>
         <li><strong>Global:</strong> ISO 27001, SOC 2 and PCI DSS reference packs</li>
-        <li><strong>India:</strong> CERT-In, DPDP Act and RBI</li>
-        <li><strong>EU:</strong> NIS2</li>
-        <li><strong>US:</strong> HIPAA</li>
+        <li><strong>India:</strong> CERT-In, DPDP Act, RBI and SEBI</li>
+        <li><strong>EU:</strong> NIS2 and DORA</li>
+        <li><strong>US:</strong> HIPAA and New York DFS</li>
+        <li><strong>UK:</strong> UK GDPR and NIS Regulations</li>
+        <li><strong>Australia:</strong> Privacy Act, SOCI Act and APRA CPS 234</li>
+        <li><strong>Singapore:</strong> PDPA, critical systems (CII) and MAS</li>
         <li><strong>Your region:</strong> a new pack is one YAML file</li>
       </ul>
       <p>Readiness is a guide for your own planning. It is not a compliance result.</p>
@@ -197,8 +203,9 @@ obsidray build my-reports \
   <section class="wrap early">
     <h2>This is an early version</h2>
     <div>
-      <p>Totals were checked against public sample files from every scanner listed here,
-        but the Prowler, Checkov and Security Hub samples were small. Compare the totals in your first report with your scanner’s own.
+      <p>Totals were checked against public sample files from the scanners listed here,
+        but the Prowler, Checkov and Security Hub samples were small. The exceptions are Defender for
+        Cloud, Kubescape and kube-bench, whose readers were tested only on made-up files. Compare the totals in your first report with your scanner’s own.
         If they differ, <a href="https://github.com/gitAkaal/obsidray/issues">open an issue</a>, and
         leave your real findings out of it.</p>
     </div>

@@ -2,7 +2,7 @@ id: us_nydfs
 name: NYDFS Part 500 readiness
 region: US
 version: "23 NYCRR 500, Second Amendment (effective November 1, 2023)"
-reviewed: "2026-12-24"
+reviewed: "2026-12-25"
 summary: New York Department of Financial Services cybersecurity requirements for the entities it regulates.
 sources:
   - title: "DFS text of the Second Amendment to 23 NYCRR 500 (marked unofficial)"
@@ -46,7 +46,7 @@ controls:
     questions: [audit_evidence]
   - id: vulnerability-management
     title: Vulnerability management
-    summary: Test for weaknesses, scan, and fix them in order of risk. 500.5 and 500.8.
+    summary: Test for weaknesses, scan, and fix them in order of risk. 500.5.
     areas: [containers, devsecops_iac, network]
     keywords: [cve, vulnerability, vulnerabilities, vulnerable, patch, scan, scanning, outdated, version]
     questions: [image_patching]

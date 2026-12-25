@@ -103,6 +103,33 @@ class HubControl(Strict):
     tags: tuple[str, ...] = ()
 
 
+class DefenderAssessment(Strict):
+    id: str
+    resource: str
+    title: str
+    severity: str
+    fix: str
+    passed: int = 0
+    failed: int = 0
+
+
+class KubescapeControl(Strict):
+    id: str
+    title: str
+    severity: str
+    passed: int = 0
+    failed: int = 0
+    excepted: int = 0
+
+
+class BenchCheck(Strict):
+    id: str
+    node: Literal["master", "node"]
+    title: str
+    status: Literal["PASS", "FAIL", "WARN"]
+    fix: str
+
+
 class Catalog(Strict):
     prowler: tuple[ProwlerScan, ...]
     maester: tuple[MaesterTest, ...]
@@ -112,6 +139,9 @@ class Catalog(Strict):
     trivy_image: tuple[ImagePackage, ...]
     checkov: tuple[CheckovCheck, ...]
     securityhub: tuple[HubControl, ...]
+    defender: tuple[DefenderAssessment, ...]
+    kubescape: tuple[KubescapeControl, ...]
+    kube_bench: tuple[BenchCheck, ...]
     generic: dict[str, tuple[dict[str, str], ...]]
     answers: dict[str, Answer]
 
@@ -128,6 +158,9 @@ def write_demo(out: Path) -> BuildOptions:
         "trivy-image": _trivy_image(catalog.trivy_image),
         "checkov": _checkov(catalog.checkov),
         "securityhub": _securityhub(catalog.securityhub),
+        "defender": _defender(catalog.defender),
+        "kubescape": _kubescape(catalog.kubescape),
+        "kube-bench": _kube_bench(catalog.kube_bench),
     }
     inputs = [_write(folder / f"{name}.json", _json(data)) for name, data in documents.items()]
     scout = f"scoutsuite_results =\n{_json(_scoutsuite(catalog.scoutsuite))}"
@@ -358,4 +391,99 @@ def _hub_finding(
         },
         "Workflow": {"Status": "NEW" if status == "FAILED" else "RESOLVED"},
         "RecordState": "ACTIVE",
+    }
+
+
+def _defender(assessments: tuple[DefenderAssessment, ...]) -> dict[str, Any]:
+    return {
+        "value": [
+            _defender_result(assessment, code, number)
+            for assessment in assessments
+            for code, count in (("Unhealthy", assessment.failed), ("Healthy", assessment.passed))
+            for number in range(1, count + 1)
+        ]
+    }
+
+
+def _defender_result(
+    assessment: DefenderAssessment, code: Literal["Healthy", "Unhealthy"], number: int
+) -> dict[str, Any]:
+    group = "/subscriptions/00000000-0000-4000-8000-000000000001/resourceGroups/demo"
+    resource = f"{group}/providers/{assessment.resource}/demo-{code.lower()}-{number:03d}"
+    return {
+        "id": f"{resource}/providers/Microsoft.Security/assessments/{assessment.id}",
+        "name": assessment.id,
+        "type": "Microsoft.Security/assessments",
+        "properties": {
+            "displayName": assessment.title,
+            "status": {"code": code},
+            "metadata": {
+                "severity": assessment.severity,
+                "description": assessment.title,
+                "remediationDescription": assessment.fix,
+            },
+            "resourceDetails": {"Source": "Azure", "Id": resource},
+        },
+    }
+
+
+def _kubescape(controls: tuple[KubescapeControl, ...]) -> dict[str, Any]:
+    return {
+        "clusterName": "demo-cluster",
+        "reportGUID": "00000000-0000-4000-8000-000000000003",
+        "summaryDetails": {
+            "controls": {control.id: {"name": control.title} for control in controls}
+        },
+        "results": [
+            _kubescape_result(control, status, sub_status, number)
+            for control in controls
+            for status, sub_status, count in (
+                ("failed", "", control.failed),
+                ("passed", "w/exceptions", control.excepted),
+                ("passed", "", control.passed),
+            )
+            for number in range(1, count + 1)
+        ],
+        "resources": [],
+    }
+
+
+def _kubescape_result(
+    control: KubescapeControl, status: str, sub_status: str, number: int
+) -> dict[str, Any]:
+    group = "excepted" if sub_status else status
+    return {
+        "resourceID": f"apps/v1/payments/Deployment/demo-{group}-{number:03d}",
+        "controls": [
+            {
+                "controlID": control.id,
+                "name": control.title,
+                "severity": control.severity,
+                "status": {"status": status, "subStatus": sub_status},
+            }
+        ],
+    }
+
+
+def _kube_bench(checks: tuple[BenchCheck, ...]) -> dict[str, Any]:
+    return {
+        "Controls": [
+            {
+                "node_type": check.node,
+                "tests": [
+                    {
+                        "desc": check.title,
+                        "results": [
+                            {
+                                "test_number": check.id,
+                                "test_desc": check.title,
+                                "status": check.status,
+                                "remediation": check.fix,
+                            }
+                        ],
+                    }
+                ],
+            }
+            for check in checks
+        ]
     }
