@@ -3,10 +3,9 @@
 from collections.abc import Callable, Iterable, Iterator
 from typing import Any, Protocol
 
-from pydantic import ValidationError
-
 from obsidray.classify import Classifier
 from obsidray.models import Finding, Severity
+from obsidray.resources import reason_of
 
 SEVERITY_NAMES = {
     **{severity.value: severity for severity in Severity},
@@ -26,6 +25,7 @@ class Intake:
         self.build = classifier.build
         self.warnings: list[str] = []
         self.skipped: list[str] = []
+        self.scan_dates: set[str] = set()
 
     def warn(self, message: str) -> None:
         if message not in self.warnings:
@@ -59,14 +59,6 @@ class Adapter(Protocol):
     def detect(self, data: Any) -> bool: ...
 
     def parse(self, data: Any, intake: Intake) -> Iterator[Finding]: ...
-
-
-def reason_of(error: Exception) -> str:
-    """Why data could not be read, without the values pydantic would quote from it."""
-    if isinstance(error, ValidationError):
-        problems = error.errors(include_input=False)
-        return "; ".join(f"{'.'.join(map(str, p['loc']))}: {p['msg']}" for p in problems)
-    return str(error) if isinstance(error, ValueError) else f"{type(error).__name__}: {error}"
 
 
 def first_record(data: Any) -> dict[str, Any]:

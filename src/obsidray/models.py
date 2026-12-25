@@ -315,5 +315,6 @@ class Report(Strict):
     regions: tuple[RegionView, ...]
     answers: tuple[AnsweredQuestion, ...]
     inputs: tuple[InputSummary, ...]
+    accounts: tuple[str, ...] = ()
     warnings: tuple[str, ...]
     totals: Totals

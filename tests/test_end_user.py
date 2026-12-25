@@ -1,6 +1,6 @@
 """What an end user does at the command line: every kind of input, option and handled mistake.
 
-Mistakes that obsidray does not handle well yet are in `test_end_user_gaps.py`.
+Wrong reports, lost files and unclear errors are in `test_end_user_mistakes.py`.
 """
 
 import csv

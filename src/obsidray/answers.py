@@ -19,13 +19,23 @@ def _from_yaml(value: Any) -> Any:
 
 
 class AnswersFile(Strict):
+    org: str = ""
     answers: dict[str, Annotated[Answer, BeforeValidator(_from_yaml)]]
 
 
-def load_answers(path: Path | None = None) -> tuple[AnsweredQuestion, ...]:
-    """Every question with its answer; the ones the file leaves out are unanswered."""
+def load_answers(path: Path | None = None, org: str = "") -> tuple[AnsweredQuestion, ...]:
+    """Every question with its answer; the ones the file leaves out are unanswered.
+
+    A file that names its organisation can only be used in a report for that one.
+    """
     questions = load_questions()
-    given = read_user_yaml(path, AnswersFile).answers if path else {}
+    file = read_user_yaml(path, AnswersFile) if path else AnswersFile(answers={})
+    if file.org and org and file.org != org:
+        raise InputError(
+            f"The answers file is for {file.org}, but the report is for {org}. "
+            "Set --org to the same name, or give the right answers file."
+        )
+    given = file.answers
     unknown = sorted(set(given) - {question.id for question in questions})
     if unknown:
         raise InputError(f"Unknown question in the answers file: {', '.join(unknown)}")

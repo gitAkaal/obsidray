@@ -154,7 +154,7 @@ Options for `build`:
 | `PATHS`, `--input`, `-i` | Scanner files or folders. `-i` can be repeated |
 | `--answers` | Questionnaire answers file. Works without scanner files too |
 | `--packs` | `all` (default), `none`, or ids such as `iso27001_ref,india_dpdp` |
-| `--out` | Output folder (default `obsidray-out`) |
+| `--out` | Output folder (default `obsidray-out`). Replaces an earlier report there, but stops when `roadmap.json`, `actions.csv` or `report.html` is another file of yours |
 | `--org` | Organisation name in the report |
 | `--format` | Read every input with this adapter |
 | `--config` | Overrides file, see below |
@@ -162,6 +162,13 @@ Options for `build`:
 | `--fail-below` | Exit with code 3 when the maturity is lower, for CI. Input errors exit with code 1, and so does a file in a folder that cannot be read |
 
 To build a report every day or in a pipeline, see [Daily reports and CI/CD](docs/daily-and-ci.md).
+
+### Wrong or old scans
+
+Obsidray warns when a scan looks wrong: older than 90 days, half the size of the last report's, from
+another account, or without an account. Read the warnings before you share a report, and use a
+separate `--out` folder for each company or account. An answers file can start with
+`org: "Company name"`; it is then refused unless `--org` has the same name.
 
 Set your own effort or area for a check with an overrides file:
 

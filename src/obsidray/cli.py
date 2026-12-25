@@ -15,10 +15,12 @@ from obsidray.adapters import ADAPTERS
 from obsidray.answers import load_answers, render_answers
 from obsidray.banner import print_banner
 from obsidray.demo import write_demo
+from obsidray.engine.scoring import MAX_SCORE
 from obsidray.models import Answer, Report
 from obsidray.pipeline import BuildOptions, build_report
 from obsidray.report.exports import write_exports
 from obsidray.report.html import write_html
+from obsidray.report.save import check_demo_folder, compare_with_last, last_report, staged
 from obsidray.resources import InputError, load_packs
 
 EXIT_INPUT_ERROR = 1
@@ -48,9 +50,8 @@ def demo(
 ) -> None:
     """Build a report from synthetic data: every platform, no cloud account needed."""
     with _input_errors():
-        report = build_report(write_demo(out))
-        write_exports(report, out)
-        write_html(report, out)
+        check_demo_folder(out)
+        report = _save(build_report(write_demo(out)), out)
     _print_report(report, out)
 
 
@@ -92,9 +93,12 @@ def build(
         strict=fail_below is not None,
     )
     with _input_errors():
-        report = build_report(options)
-        write_exports(report, out)
-        write_html(report, out)
+        if not org.strip():
+            raise InputError("--org needs a name.")
+        # Written this way round, it also stops `nan`.
+        if fail_below is not None and not 0 <= fail_below <= MAX_SCORE:
+            raise InputError(f"--fail-below needs a number from 0 to {MAX_SCORE}.")
+        report = _save(build_report(options), out)
     _print_report(report, out)
     score = report.overall.score
     if fail_below is not None and (score is None or score < fail_below):
@@ -155,6 +159,15 @@ def _input_errors() -> Iterator[None]:
     except (InputError, OSError) as error:
         errors.print(f"Error: {_clean(str(error))}")
         raise typer.Exit(EXIT_INPUT_ERROR) from error
+
+
+def _save(report: Report, out: Path) -> Report:
+    """Write every output file or none. Returns the report as saved."""
+    report = compare_with_last(report, last_report(out))
+    with staged(out) as folder:
+        write_exports(report, folder)
+        write_html(report, folder)
+    return report
 
 
 def _check_overwrite(path: Path, force: bool) -> None:

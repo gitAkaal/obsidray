@@ -62,7 +62,7 @@ def test_load_suggests_a_new_scan_for_one_record_per_line(tmp_path):
 
 def test_load_rejects_binary_missing_and_large_files(tmp_path, monkeypatch):
     binary = tmp_path / "binary.json"
-    binary.write_bytes(b"\xff\xfe\x00")
+    binary.write_bytes(b"\x80\x00")
     with pytest.raises(InputError, match="not valid"):
         load_data(binary)
     with pytest.raises(InputError, match=r"^gone\.json: cannot be read") as caught:
@@ -86,9 +86,10 @@ def test_folder_reads_what_it_knows_and_warns_about_the_rest(tmp_path):
         ("image.json", "trivy", 1),
         ("rows.json", "generic", 1),
     }
-    assert len(report.warnings) == 2
-    assert report.warnings[0].startswith("Skipped broken.json: ")
-    assert report.warnings[1].startswith("Skipped package.json: ")
+    assert len(report.warnings) == 3
+    assert report.warnings[0].endswith(": notes.txt")
+    assert report.warnings[1].startswith("Skipped broken.json: ")
+    assert report.warnings[2].startswith("Skipped package.json: ")
     assert tmp_path.name not in report.model_dump_json()
 
 

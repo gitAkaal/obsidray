@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from obsidray.answers import render_answers
+from obsidray.input_checks import ANSWERS_FILE, INPUTS_FOLDER
 from obsidray.models import Answer, Severity, Strict
 from obsidray.pipeline import BuildOptions
 from obsidray.resources import parse_yaml, read_bundled
@@ -118,7 +119,7 @@ class Catalog(Strict):
 def write_demo(out: Path) -> BuildOptions:
     """Write the demo's scanner files and answers under `out`; return how to build them."""
     catalog = parse_yaml(read_bundled(CATALOG), Catalog, CATALOG)
-    folder = out / "inputs"
+    folder = out / INPUTS_FOLDER
     folder.mkdir(parents=True, exist_ok=True)
     documents = {f"prowler-{scan.provider}": _prowler(scan) for scan in catalog.prowler} | {
         "maester": _maester(catalog.maester),
@@ -134,7 +135,7 @@ def write_demo(out: Path) -> BuildOptions:
     inputs += [
         _write_csv(folder / f"generic-{name}.csv", rows) for name, rows in catalog.generic.items()
     ]
-    answers = _write(out / "demo-answers.yaml", render_answers(catalog.answers))
+    answers = _write(out / ANSWERS_FILE, render_answers(catalog.answers))
     return BuildOptions(inputs=tuple(inputs), answers=answers, org=ORG, synthetic=True)
 
 

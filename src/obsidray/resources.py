@@ -102,12 +102,22 @@ class Overrides(Strict):
     areas: dict[str, Area] = {}
 
 
+def reason_of(error: Exception) -> str:
+    """Why data could not be read, without the values pydantic would quote from it."""
+    if isinstance(error, ValidationError):
+        problems = error.errors(include_input=False)
+        return "; ".join(f"{'.'.join(map(str, p['loc']))}: {p['msg']}" for p in problems)
+    return str(error) if isinstance(error, ValueError) else f"{type(error).__name__}: {error}"
+
+
 def parse_yaml(text: str, model: Any, name: str) -> Any:
     """Parse YAML text into `model`, with an error message that names the file."""
     try:
         return TypeAdapter(model).validate_python(yaml.safe_load(text))
-    except (yaml.YAMLError, ValidationError) as error:
+    except yaml.YAMLError as error:
         raise InputError(f"{name} is not valid: {error}") from error
+    except ValidationError as error:
+        raise InputError(f"{name} is not valid: {reason_of(error)}") from error
 
 
 def read_user_yaml(path: Path, model: Any) -> Any:

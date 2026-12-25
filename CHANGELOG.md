@@ -12,6 +12,9 @@ First version.
 - Shows readiness for ISO 27001, SOC 2, PCI DSS, CERT-In, DPDP, RBI, EU NIS2 and US HIPAA.
 - Writes an offline HTML report, JSON and CSV.
 - Skips records it cannot read and lists them in the report, instead of stopping.
+- Warns about a scan that is old, partial, from another or an unnamed account, or only demo data.
+- Saves all report files or none, and does not overwrite files that are not an earlier report.
+- Lists the account numbers of the scans in `roadmap.json`.
 - `--fail-below` stops a pipeline when the maturity is too low or a report file cannot be read.
 - Totals checked against public sample files of Prowler, Trivy, ScoutSuite, Maester, ScubaGear,
   ScubaGoggles, Checkov and AWS Security Hub.

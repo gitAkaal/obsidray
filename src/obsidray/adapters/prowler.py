@@ -48,6 +48,7 @@ class ProwlerAdapter:
             if platform is None:
                 intake.warn(f"Prowler provider '{provider}' is not supported; checks skipped")
                 return
+            intake.scan_dates.add(clean(record.get("time_dt") or record.get("AssessmentStartTime")))
             fields |= {"source": self.name, "platform": platform}
             yield intake.build(fields, service, context)
 
