@@ -35,7 +35,6 @@ from obsidray.resources import (
 MAX_INPUT_BYTES = 300 * 1024 * 1024
 MAX_TOTAL_BYTES = 1024**3
 MAX_INPUT_FILES = 1000
-MAX_FINDINGS = 1_000_000
 INPUT_SUFFIXES = {".json", ".js", ".csv"}
 RESCAN_HINT = (
     "If the scanner is an old version, such as Prowler 2 or Trivy 0.19, "
@@ -103,9 +102,11 @@ def load_data(path: Path) -> Any:
     Error messages give the file name only, because they can end up in a shared report.
     """
     try:
-        if path.stat().st_size > MAX_INPUT_BYTES:
+        with path.open("rb") as stream:  # a pipe or device reports no size, so count what is read
+            content = stream.read(MAX_INPUT_BYTES + 1)
+        if len(content) > MAX_INPUT_BYTES:
             raise InputError(f"{_shown(path)}: larger than {MAX_INPUT_BYTES // 1024**2} MB")
-        text = path.read_text(encoding="utf-8-sig")
+        text = content.decode("utf-8-sig")
         if path.suffix.lower() == ".csv":
             return list(csv.DictReader(io.StringIO(text, newline="")))
         return json.loads(JS_ASSIGNMENT.sub("", text).rstrip().removesuffix(";"))
@@ -123,20 +124,13 @@ def _read_inputs(options: BuildOptions, intake: Intake) -> tuple[list[Finding], 
     findings: list[Finding] = []
     seen: set[str] = set()
     inputs: list[InputSummary] = []
-    total_bytes = 0
-    for count, (path, named) in enumerate(_files(options.inputs), start=1):
-        total_bytes += path.stat().st_size if path.is_file() else 0
-        if count > MAX_INPUT_FILES or total_bytes > MAX_TOTAL_BYTES:
-            raise InputError(
-                f"Too much input: at most {MAX_INPUT_FILES} files and "
-                f"{MAX_TOTAL_BYTES // 1024**2} MB in total"
-            )
+    for path, named in _within_limits(_files(options.inputs)):
         try:
             data = load_data(path)
             adapter = ADAPTERS[options.adapter] if options.adapter else _detect(path, data)
             parsed = _parse(path, data, adapter, intake)
         except InputError as error:
-            if named or options.strict:
+            if named or options.strict or intake.full:
                 raise
             intake.warn(f"Skipped {error}")
             continue
@@ -149,8 +143,6 @@ def _read_inputs(options: BuildOptions, intake: Intake) -> tuple[list[Finding], 
             )
         seen |= ids
         findings += parsed
-        if len(findings) > MAX_FINDINGS:
-            raise InputError(f"Too much input: more than {MAX_FINDINGS:,} findings")
         inputs.append(InputSummary(file=_shown(path), adapter=adapter.name, findings=len(parsed)))
     if options.inputs and not inputs:
         raise InputError("No scanner output found in the given folders.")
@@ -160,6 +152,18 @@ def _read_inputs(options: BuildOptions, intake: Intake) -> tuple[list[Finding], 
 def _shown(path: Path) -> str:
     """The file name, with `?` for bytes that are not UTF-8 and so cannot be written out."""
     return path.name.encode(errors="replace").decode()
+
+
+def _within_limits(files: Iterable[tuple[Path, bool]]) -> Iterator[tuple[Path, bool]]:
+    total_bytes = 0
+    for count, (path, named) in enumerate(files, start=1):
+        total_bytes += path.stat().st_size if path.is_file() else 0
+        if count > MAX_INPUT_FILES or total_bytes > MAX_TOTAL_BYTES:
+            raise InputError(
+                f"Too much input: at most {MAX_INPUT_FILES} files and "
+                f"{MAX_TOTAL_BYTES // 1024**2} MB in total"
+            )
+        yield path, named
 
 
 def _files(paths: Iterable[Path]) -> Iterator[tuple[Path, bool]]:

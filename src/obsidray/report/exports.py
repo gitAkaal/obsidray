@@ -9,8 +9,8 @@ from obsidray.models import Report, RoadmapItem
 from obsidray.report.output import write_output
 
 # A formula at the start of a cell, or after a character a spreadsheet may split cells on
-# (";" in many locales). The second half is a leading tab or return.
-FORMULA_START = re.compile(r"(^|[;\t\r\n])(?=[ \n\"]*[=+\-@\uff1d\uff0b\uff0d\uff20])|^(?=[\t\r])")
+# (";" in many locales). The second half is a leading tab or line break.
+FORMULA_START = re.compile(r"(^|[;\t\r\n])(?=[ \"]*[=+\-@\uff1d\uff0b\uff0d\uff20])|^(?=[\t\r\n])")
 ACTION_COLUMNS = (
     "Summary",
     "Description",

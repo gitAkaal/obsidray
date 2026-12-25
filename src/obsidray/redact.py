@@ -13,18 +13,19 @@ SECRETS = re.compile(
     r"|\bxox[abprs]-[A-Za-z0-9-]{10,}"
     r"|\bAIza[0-9A-Za-z_-]{35}"
     r"|\b[rs]k_(?:live|test)_[A-Za-z0-9]{10,}"
-    r"|\bsk-(?=[\w-]{0,60}\d)[\w-]{20,}"
-    r"|\beyJ[\w-]{8,}\.eyJ[\w-]{8,}\.[\w-]{8,}"
-    r"|-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)"
+    r"|\bsk-(?:(?:ant|proj|svcacct|admin)-[\w-]{20,}|[A-Za-z0-9]{20,})"
+    r"|(?<![\w-])eyJ[\w-]{8,}\.eyJ[\w-]{8,}\.[\w-]{8,}"
+    r"|-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----.*?"
+    r"(?:-----END [A-Z ]*PRIVATE KEY(?: BLOCK)?-----|\Z)"
     # The user and password in a connection address.
     r"|(?<=://)[^\s/:@]*:[^\s/@]+(?=@)"
     # Not after ":" or "/", where these words are part of a resource name such as an ARN.
-    r"""|(?P<assigned>(?:(?<![a-z:/])(?:password|passwd|pwd)["']?\s*="""
+    r"""|(?P<assigned>(?:(?<![:/])(?:password|passwd|pwd)["']?\s*="""
     r"""|(?:account|access)key["']?\s*=|[?&]sig=)\s*["']?)[^\s"';]{8,}"""
     # These also occur in plain sentences, so the value must have a digit.
     # "secret" and "token" need "=" or a quoted key: "secret: db-1" is how a resource is named.
-    r"""|(?P<named>(?:(?<![a-z:/])(?:(?:password|passwd|pwd)["']?\s*:"""
-    r"""|(?:secret_access_key|api[_-]?key)["']?\s*[=:]|(?:secret|token)(?:\s*=|["']\s*:))"""
+    r"""|(?P<named>(?:(?<![:/])(?:(?:password|passwd|pwd)["']?\s*:"""
+    r"""|(?:secret_?access_?key|api[_-]?key)["']?\s*[=:]|(?:secret|token)(?:\s*=|["']\s*:))"""
     r"""|(?<!\S)(?:--?(?:password|passwd|pwd)\s|/(?:password|pwd):)"""
     r"""|\bbearer\s|\bauthorization:\s*basic\s)\s*["']?)(?=[^\s"';]{0,200}\d)[^\s"';]{8,}""",
     re.IGNORECASE | re.DOTALL,

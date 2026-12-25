@@ -30,6 +30,8 @@ vulnerabilities:
   Use only files from a source you trust.
 - **Files:** links inside an input folder are followed, and a new run replaces the earlier report in
   the output folder. Use a separate output folder for each report you want to keep.
+- **Size:** memory grows with the input: about 600 MB for 50,000 findings. For very large accounts,
+  build one report for each account.
 - **Report:** its content security policy allows only its own script and blocks network requests.
 
 ## Handling your own data

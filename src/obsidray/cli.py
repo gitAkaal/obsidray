@@ -20,6 +20,7 @@ from obsidray.pipeline import BuildOptions, build_report
 from obsidray.redact import safe_text
 from obsidray.report.exports import write_exports
 from obsidray.report.html import write_html
+from obsidray.report.output import write_output
 from obsidray.resources import InputError, load_packs
 
 EXIT_INPUT_ERROR = 1
@@ -108,7 +109,7 @@ def init_answers(out: AnswersOut = Path("answers.yaml"), force: Force = False) -
     """Write a blank answers file to fill in."""
     with _input_errors():
         _check_overwrite(out, force)
-        out.write_text(render_answers({}), encoding="utf-8")
+        write_output(out, render_answers({}))
     console.print(f"Wrote {out}. Fill it in, then run: obsidray build --answers {out}")
 
 
@@ -129,7 +130,7 @@ def quiz(out: AnswersOut = Path("answers.yaml"), force: Force = False) -> None:
             )
             for item in load_answers()
         }
-        out.write_text(render_answers(given), encoding="utf-8")
+        write_output(out, render_answers(given))
     console.print(f"Wrote {out}. Next: obsidray build --answers {out}")
 
 

@@ -105,17 +105,20 @@ class Overrides(Strict):
     areas: dict[str, Area] = {}
 
 
+def problems_of(error: ValidationError) -> str:
+    """What is wrong, without the private values that pydantic's own message quotes."""
+    return "; ".join(
+        f"{'.'.join(map(str, problem['loc'])) or 'file'}: {problem['msg']}"
+        for problem in error.errors(include_input=False)
+    )
+
+
 def parse_yaml(text: str, model: Any, name: str) -> Any:
     """Parse YAML text into `model`, with an error message that names the file."""
     try:
         return TypeAdapter(model).validate_python(yaml.safe_load(text))
     except ValidationError as error:
-        # The library's own message quotes the values, and these files can hold private text.
-        problems = "; ".join(
-            f"{'.'.join(map(str, problem['loc'])) or 'file'}: {problem['msg']}"
-            for problem in error.errors(include_input=False)
-        )
-        raise InputError(f"{name} is not valid: {problems}") from error
+        raise InputError(f"{name} is not valid: {problems_of(error)}") from error
     # A ValueError is a date or number that Python cannot hold, such as 2020-13-45.
     except (yaml.YAMLError, ValueError) as error:
         raise InputError(f"{name} is not valid YAML: {type(error).__name__}") from error
