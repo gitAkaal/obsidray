@@ -9,6 +9,7 @@ import shutil
 from importlib.resources import files
 
 import pytest
+from rich.text import Text
 from test_cli import ROW, in_tmp_path, roadmap, run, write_rows  # noqa: F401 - a fixture
 from test_defender import assessment
 from test_kube_bench import REPORT as KUBE_BENCH
@@ -281,7 +282,7 @@ def test_mistake_is_explained_and_the_last_report_is_kept(workspace, args, code,
     before = snapshot(workspace / "obsidray-out")
     result = run("build", *args)
     assert result.exit_code == code, result.output
-    assert message in result.stderr
+    assert message in Text.from_ansi(result.stderr).plain
     assert "Traceback" not in result.output
     assert isinstance(result.exception, SystemExit)
     assert snapshot(workspace / "obsidray-out") == before

@@ -151,7 +151,8 @@ def test_formula_is_quoted_wherever_a_cell_can_start(text):
 def test_html_allows_only_its_own_script(tmp_path):
     write_html(build(write(tmp_path / "scan.json", [ROW])), tmp_path)
     page = (tmp_path / "report.html").read_text(encoding="utf-8")
-    [script] = re.findall(r"<script>(.*?)</script>", page, re.DOTALL)
+    [_, rest] = page.split("<script>")
+    script = rest.partition("</script>")[0]
     digest = b64encode(sha256(script.encode()).digest()).decode()
     [policy] = re.findall(r"script-src ([^;]*);", page)
     assert policy == f"'sha256-{digest}'"
