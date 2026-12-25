@@ -1,14 +1,16 @@
 """Machine-readable outputs: the whole report as JSON, and the roadmap as CSV."""
 
 import csv
+import io
 import re
 from pathlib import Path
 
 from obsidray.models import Report, RoadmapItem
+from obsidray.report.output import write_output
 
 # A formula at the start of a cell, or after a character a spreadsheet may split cells on
-# (";" in many locales). The second half is a leading tab or return.
-FORMULA_START = re.compile(r"(^|[;\t\r\n])(?=[ \n\"]*[=+\-@\uff1d\uff0b\uff0d\uff20])|^(?=[\t\r])")
+# (";" in many locales). The second half is a leading tab or line break.
+FORMULA_START = re.compile(r"(^|[;\t\r\n])(?=[ \"]*[=+\-@\uff1d\uff0b\uff0d\uff20])|^(?=[\t\r\n])")
 ACTION_COLUMNS = (
     "Summary",
     "Description",
@@ -27,12 +29,13 @@ ACTION_COLUMNS = (
 def write_exports(report: Report, folder: Path) -> None:
     """Write `roadmap.json` and `actions.csv` into `folder`."""
     folder.mkdir(parents=True, exist_ok=True)
-    folder.joinpath("roadmap.json").write_text(report.model_dump_json(indent=2), encoding="utf-8")
+    write_output(folder / "roadmap.json", report.model_dump_json(indent=2))
     rows = [_action_row(item) for item in report.roadmap]
-    with folder.joinpath("actions.csv").open("w", encoding="utf-8", newline="") as file:
-        writer = csv.writer(file)
-        writer.writerow(ACTION_COLUMNS)
-        writer.writerows(rows)
+    table = io.StringIO()
+    writer = csv.writer(table)
+    writer.writerow(ACTION_COLUMNS)
+    writer.writerows(rows)
+    write_output(folder / "actions.csv", table.getvalue())
 
 
 def _action_row(item: RoadmapItem) -> list[str]:

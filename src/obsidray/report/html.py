@@ -8,6 +8,7 @@ from jinja2 import Environment, PackageLoader, StrictUndefined
 
 from obsidray.engine.compliance import PROCESS_PLATFORM
 from obsidray.models import Platform, Report
+from obsidray.report.output import write_output
 from obsidray.resources import GLOBAL_REGION, PACKAGE
 
 PLATFORM_LABELS = {
@@ -48,4 +49,4 @@ def write_html(report: Report, folder: Path) -> None:
         ranks={item.key: item.rank for item in report.roadmap},
         global_region=GLOBAL_REGION,
     )
-    folder.joinpath("report.html").write_text(page, encoding="utf-8")
+    write_output(folder / "report.html", page)

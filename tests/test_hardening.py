@@ -1,16 +1,21 @@
 """Limits on hostile input, secrets kept out of outputs and safe report files."""
 
 import json
+import os
 import re
+import threading
+import time
 from base64 import b64encode
 from hashlib import sha256
 
 import pytest
+from typer.testing import CliRunner
 
 from obsidray import pipeline
+from obsidray.cli import app
 from obsidray.pipeline import BuildOptions, build_report
 from obsidray.redact import safe_text
-from obsidray.report.exports import _safe_cell
+from obsidray.report.exports import _safe_cell, write_exports
 from obsidray.report.html import write_html
 from obsidray.resources import MAX_YAML_BYTES, InputError, load_weights
 
@@ -53,14 +58,43 @@ def test_scoutsuite_checked_items_are_limited_across_rules(tmp_path, monkeypatch
 
 
 @pytest.mark.parametrize(
-    ("limit", "value"), [("MAX_INPUT_FILES", 1), ("MAX_TOTAL_BYTES", 1), ("MAX_FINDINGS", 1)]
+    "limit", ["pipeline.MAX_INPUT_FILES", "pipeline.MAX_TOTAL_BYTES", "adapters.base.MAX_FINDINGS"]
 )
-def test_too_much_input_is_refused(tmp_path, monkeypatch, limit, value):
+def test_too_much_input_is_refused(tmp_path, monkeypatch, limit):
     write(tmp_path / "1.json", [ROW])
     write(tmp_path / "2.json", [ROW | {"check_id": "key-age"}])
-    monkeypatch.setattr(pipeline, limit, value)
+    monkeypatch.setattr(f"obsidray.{limit}", 1)
     with pytest.raises(InputError, match="Too much input"):
         build(tmp_path)
+
+
+def test_one_security_hub_record_cannot_make_endless_findings(tmp_path, monkeypatch):
+    monkeypatch.setattr("obsidray.adapters.base.MAX_FINDINGS", 10)
+    record = {
+        "SchemaVersion": "2018-10-08",
+        "ProductArn": "arn:aws:securityhub:us-east-1::product/aws/securityhub",
+        "Id": "1",
+        "GeneratorId": "g",
+        "Title": "Check",
+        "Types": ["Software and Configuration Checks"],
+        "Compliance": {"Status": "FAILED"},
+        "Severity": {"Label": "HIGH"},
+        "AwsAccountId": "111122223333",
+        "Resources": [{"Type": "AwsS3Bucket", "Id": f"b{n}"} for n in range(11)],
+    }
+    scan = write(tmp_path / "hub.json", {"Findings": [record]})
+    with pytest.raises(InputError, match="Too much input"):
+        build(scan)
+
+
+@pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="needs named pipes")
+def test_a_pipe_cannot_get_around_the_file_size_limit(tmp_path, monkeypatch):
+    monkeypatch.setattr(pipeline, "MAX_INPUT_BYTES", 5)
+    pipe = tmp_path / "scan.json"
+    os.mkfifo(pipe)
+    threading.Thread(target=pipe.write_bytes, args=(b"[1, 2, 3]",), daemon=True).start()
+    with pytest.raises(InputError, match="larger than"):
+        build(pipe)
 
 
 @pytest.mark.parametrize(
@@ -68,9 +102,12 @@ def test_too_much_input_is_refused(tmp_path, monkeypatch, limit, value):
     [
         ("a: &x [1]\nb: *x\n", "alias"),
         ("#" * (MAX_YAML_BYTES + 1), "larger than"),
-        ("[" * 100_000, "not valid YAML"),
+        ("[" * 100_000, "nested more than"),
+        ("- " * 100_000, "nested more than"),
+        ("a: 2020-13-45", "not valid YAML"),
+        ("a: " + "9" * 10_000, "not valid YAML"),
     ],
-    ids=["alias", "large", "deep"],
+    ids=["alias", "large", "deep", "deep-list", "date", "number"],
 )
 def test_hostile_yaml_is_refused(tmp_path, content, message):
     path = tmp_path / "weights.yaml"
@@ -94,7 +131,12 @@ def test_secrets_reach_no_report(tmp_path, secret):
     [
         "arn:aws:secretsmanager:eu-west-1:123456789012:secret:prod/db-AbC123",
         "Secrets Manager secret: rotation-lambda-1",
+        "sk-prod-cluster-nodepool-01",
         "Set password length to 14 or more",
+        "arn:aws:ssm:eu-west-1:123456789012:parameter/db/password:prod-db-1",
+        "Ensure 'password: required' is set, and basic authentication is off",
+        "https://docs.example.com:8443/guide",
+        "First line\n\tSecond line, à la carte, हिन्दी",
     ],
 )
 def test_resource_names_are_not_redacted(text):
@@ -113,3 +155,69 @@ def test_html_allows_only_its_own_script(tmp_path):
     digest = b64encode(sha256(script.encode()).digest()).decode()
     [policy] = re.findall(r"script-src ([^;]*);", page)
     assert policy == f"'sha256-{digest}'"
+
+
+@pytest.mark.parametrize(
+    ("before", "value"),
+    [
+        ("password=", "correcthorsebattery"),
+        ("password=", "ab,cd12345"),
+        ("pwd=", "correcthorsebattery"),
+        ("MasterUserPassword=", "hunter2hunter2"),
+        ('"clientSecret": "', "hunter2hunter2"),
+        ('"accessToken": "', "hunter2hunter2"),
+        ('"SecretAccessKey": "', "hunter2hunter2"),
+        ("--password ", "hunter2hunter2"),
+        ("net use /password:", "hunter2hunter2"),
+        ("postgres://", "admin:letmeinplease"),
+        ("AccountKey=", "abcdefghijklmnop+/=="),
+        ("https://x.blob.example/a?sv=1&sig=", "abcdefgh%2Bijkl"),
+        ("Authorization: Bearer ", "abc123def456ghi"),
+        ("Authorization: Basic ", "dXNlcjpwYXNzd29yZDE="),
+        ("", "sk_live_" + "a1" * 12),
+        ("", "sk-proj-" + "a1" * 12),
+        ("", "AKIA\x00" + "ABCDEFGHIJKLMNOP"),
+    ],
+)
+def test_secret_shapes_are_redacted(before, value):
+    after = "@db.example/x" if before == "postgres://" else " in user data"
+    assert safe_text(before + value + after) == f"{before}[redacted]{after}"
+
+
+def test_a_pgp_private_key_is_redacted():
+    kind = "PGP PRIVATE KEY BLOCK-----"
+    assert safe_text(f"a -----BEGIN {kind}\nabc\n-----END {kind} b") == "a [redacted] b"
+
+
+@pytest.mark.parametrize("clean", [safe_text, _safe_cell])
+@pytest.mark.parametrize("part", ["eyJ-", "\n", ' "', "password ", "://a:", "-----BEGIN "])
+def test_repeated_text_does_not_hang(clean, part):
+    started = time.perf_counter()
+    clean(part * 100_000)
+    assert time.perf_counter() - started < 5
+
+
+def test_hidden_characters_reach_no_output():
+    assert safe_text("a\x00\x1b[31m\x07\x9b\u202eb") == "a[31mb"
+
+
+def test_reports_replace_a_planted_link(tmp_path):
+    target = tmp_path / "keep.txt"
+    target.write_text("keep", encoding="utf-8")
+    out = tmp_path / "out"
+    out.mkdir()
+    names = ("report.html", "roadmap.json", "actions.csv")
+    for name in names:
+        out.joinpath(name).symlink_to(target)
+    report = build(write(tmp_path / "scan.json", [ROW]))
+    write_exports(report, out)
+    write_html(report, out)
+    assert target.read_text(encoding="utf-8") == "keep"
+    assert not any(out.joinpath(name).is_symlink() for name in names)
+
+
+def test_init_answers_refuses_a_dangling_link(tmp_path):
+    link = tmp_path / "answers.yaml"
+    link.symlink_to(tmp_path / "elsewhere.yaml")
+    assert CliRunner().invoke(app, ["init-answers", "-o", str(link)]).exit_code == 1
+    assert not (tmp_path / "elsewhere.yaml").exists()

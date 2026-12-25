@@ -44,7 +44,6 @@ from obsidray.resources import (
 MAX_INPUT_BYTES = 300 * 1024 * 1024
 MAX_TOTAL_BYTES = 1024**3
 MAX_INPUT_FILES = 1000
-MAX_FINDINGS = 1_000_000
 INPUT_SUFFIXES = {".json", ".js", ".csv"}
 # Files people often have a scan in that cannot be read.
 UNREAD_SUFFIXES = {".gz", ".jsonl", ".log", ".ndjson", ".tgz", ".txt", ".xlsx", ".xml", ".zip"}
@@ -124,14 +123,15 @@ def load_data(path: Path) -> Any:
     Error messages give the file name only, because they can end up in a shared report.
     """
     try:
-        if path.stat().st_size > MAX_INPUT_BYTES:
+        with path.open("rb") as stream:  # a pipe or device reports no size, so count what is read
+            content = stream.read(MAX_INPUT_BYTES + 1)
+        if len(content) > MAX_INPUT_BYTES:
             raise InputError(f"{_shown(path)}: larger than {MAX_INPUT_BYTES // 1024**2} MB")
-        raw = path.read_bytes()
-        content = raw.removeprefix(codecs.BOM_UTF8).lstrip()
+        beginning = content.removeprefix(codecs.BOM_UTF8).lstrip()
         for start, problem in WRONG_CONTENT.items():
-            if content.startswith(start):
+            if beginning.startswith(start):
                 raise InputError(f"{_shown(path)}: this is {problem}.")
-        text = raw.decode("utf-8-sig")
+        text = content.decode("utf-8-sig")
         if path.suffix.lower() == ".csv":
             rows = list(csv.DictReader(io.StringIO(text, newline="")))
             if not rows:
@@ -160,7 +160,7 @@ def _read_inputs(options: BuildOptions, intake: Intake) -> tuple[list[Finding], 
             if not parsed:
                 _check_format(path, data, adapter)
         except InputError as error:
-            if named or options.strict:
+            if named or options.strict or intake.full:
                 raise
             intake.warn(f"Skipped {error}")
             continue
@@ -176,8 +176,6 @@ def _read_inputs(options: BuildOptions, intake: Intake) -> tuple[list[Finding], 
             )
         seen |= ids
         findings += parsed
-        if len(findings) > MAX_FINDINGS:
-            raise InputError(f"Too much input: more than {MAX_FINDINGS:,} findings")
         inputs.append(InputSummary(file=_shown(path), adapter=adapter.name, findings=len(parsed)))
     if options.inputs and not inputs:
         raise InputError("No scanner output found in the given folders.")

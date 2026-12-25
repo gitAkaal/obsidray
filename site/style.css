@@ -38,7 +38,7 @@ section.band { background: var(--mist); }
 .hero a { color: #fff; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 2rem; padding-block: 1.25rem; }
 .brand { display: flex; align-items: center; gap: .65rem; font: 700 1.35rem var(--display); text-decoration: none; }
-nav { display: flex; gap: 1.5rem; }
+nav { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
 nav a { padding-block: .6rem; text-decoration: none; }
 nav a:hover { text-decoration: underline; }
 .intro { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.5rem 4rem; align-items: end; padding-block: 3.5rem 2.5rem; }
@@ -101,6 +101,10 @@ pre { margin: 1.25rem 0 0; padding: 1.25rem; overflow-x: auto; background: var(-
 .demo summary { width: fit-content; padding-block: .5rem; color: var(--link); font-weight: 600; cursor: pointer; }
 .demo img { margin-top: 1rem; }
 
+.safety { padding-top: 0; }
+.safety dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 1.5rem 4rem; margin: 1.5rem 0; }
+.safety dt { font-weight: 600; }
+.safety dd { margin: .25rem 0 0; }
 .early { display: grid; grid-template-columns: 1fr 1.6fr; gap: 1rem 4rem; }
 .early p { margin-top: .25rem; }
 

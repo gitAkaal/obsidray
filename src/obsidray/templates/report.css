@@ -1,12 +1,17 @@
 :root {
   color-scheme: light dark;
-  --surface: light-dark(#ffffff, #191919);
-  --page: light-dark(#f9f9f9, #0b0b0b);
-  --ink: light-dark(#191919, #efefef);
-  --secondary: light-dark(#666666, #9c9c9c);
-  --grid: light-dark(#e7e7e7, #303030);
-  --axis: light-dark(#c2c2c2, #474747);
-  --blue: light-dark(#257de0, #338ced);
+  --surface: light-dark(#ffffff, #1b2230);
+  --page: light-dark(#f3f5f8, #11161f);
+  --ink: light-dark(#1b2230, #e6ebf1);
+  --secondary: light-dark(#4a5568, #a9b5c5);
+  --grid: light-dark(#dde3ea, #333e50);
+  --axis: light-dark(#b7c6da, #4f5d73);
+  --blue: light-dark(#1d4f91, #7fabe3);
+  --obsidian: #1b2230;
+  --steel: #b7c6da;
+  --amber: #dda341;
+  --cream: #f4e8c4;
+  --display: Optima, Candara, "Noto Sans", sans-serif;
   --good: #0aac23;
   --warning: #fbb315;
   --serious: #f18a59;
@@ -31,20 +36,30 @@ body {
   font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
   overflow-wrap: anywhere;
 }
-.top, main, footer { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
-.top { display: flex; align-items: center; gap: 14px; padding-top: 24px; }
+main, footer { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+.top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px max(20px, calc(50% - 520px));
+  background: var(--obsidian);
+  color: #ffffff;
+  border-bottom: 3px solid var(--amber);
+}
+.top .meta, .hero .meta { color: var(--steel); }
+.top button { color: #ffffff; background: transparent; border-color: var(--steel); margin-left: auto; flex: none; }
 .top img { width: 48px; height: 48px; border-radius: 10px; flex: none; }
-.top button { margin-left: auto; flex: none; }
 h1, h2, h3, h4, p { margin: 0; }
-h1 { font-size: 22px; line-height: 1.25; }
-h2 { font-size: 19px; }
+h1, h2, .big { font-family: var(--display); }
+h1 { font-size: 26px; line-height: 1.2; }
+h2 { font-size: 23px; line-height: 1.25; }
 h3 { font-size: 16px; }
 h4 { font-size: 14px; margin-top: 14px; }
 section { margin-top: 36px; }
 section > h2 + *, section > .meta + * { margin-top: 10px; }
 section > h3 { margin-top: 18px; }
 .meta { color: var(--secondary); font-size: 13px; }
-a { color: light-dark(#1b64be, #6aabf1); }
+a { color: var(--blue); }
 .panel, .card {
   background: var(--surface);
   border: 1px solid var(--grid);
@@ -65,9 +80,15 @@ a { color: light-dark(#1b64be, #6aabf1); }
 footer { margin-top: 40px; padding-bottom: 40px; color: var(--secondary); font-size: 13px; }
 
 .overview { display: grid; grid-template-columns: 260px 1fr; gap: 10px; }
-.hero { display: flex; flex-direction: column; justify-content: center; }
+.hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--obsidian);
+  color: #ffffff;
+}
 .hero > * + * { margin-top: 4px; }
-.big { font-size: 56px; line-height: 1; font-weight: 650; }
+.big { font-size: 64px; line-height: 1; font-weight: 700; color: var(--cream); }
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0; }
 .tiles .panel { margin: 0; }
 .tiles dt { color: var(--secondary); font-size: 13px; }
@@ -131,9 +152,10 @@ button, select, input[type="search"] {
   border-radius: 6px;
 }
 button { cursor: pointer; }
-nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+nav { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 16px; }
 nav a { padding: 4px 0; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.top :focus-visible { outline-color: var(--amber); }
 .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
 .filters label { display: grid; gap: 2px; max-width: 100%; font-size: 13px; color: var(--secondary); }
 .filters select, .filters input { width: 100%; min-width: 0; }
@@ -183,7 +205,7 @@ code { font-size: 13px; }
 .meter span { display: block; height: 100%; background: var(--blue); }
 
 @media (max-width: 700px) {
-  .top, main, footer { padding-left: 14px; padding-right: 14px; }
+  main, footer, .top { padding-left: 14px; padding-right: 14px; }
   .overview { grid-template-columns: 1fr; }
   .tiles { grid-template-columns: repeat(2, 1fr); }
   .ticks { margin-left: 0; width: 100%; }

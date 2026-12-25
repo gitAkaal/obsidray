@@ -5,7 +5,7 @@ from typing import Any, Protocol
 
 from obsidray.classify import Classifier
 from obsidray.models import Finding, Severity
-from obsidray.resources import reason_of
+from obsidray.resources import InputError, reason_of
 
 SEVERITY_NAMES = {
     **{severity.value: severity for severity in Severity},
@@ -15,6 +15,7 @@ SEVERITY_NAMES = {
 LEAKED_VALUE_REMEDY = (
     "Revoke and rotate the secret, remove it from history, and load it from a secret manager."
 )
+MAX_FINDINGS = 1_000_000
 MALFORMED = (KeyError, TypeError, AttributeError, ValueError, IndexError, RecursionError)
 
 
@@ -22,10 +23,22 @@ class Intake:
     """Handed to `parse`: builds findings and collects warnings for the report."""
 
     def __init__(self, classifier: Classifier) -> None:
-        self.build = classifier.build
+        self._classifier = classifier
+        self.built = 0
         self.warnings: list[str] = []
         self.skipped: list[str] = []
         self.scan_dates: set[str] = set()
+
+    @property
+    def full(self) -> bool:
+        return self.built > MAX_FINDINGS
+
+    def build(self, fields: dict[str, Any], service: str = "", context: str = "") -> Finding:
+        """`Classifier.build`, stopping when all files together make too many findings."""
+        self.built += 1
+        if self.full:
+            raise InputError(f"Too much input: more than {MAX_FINDINGS:,} findings")
+        return self._classifier.build(fields, service, context)
 
     def warn(self, message: str) -> None:
         if message not in self.warnings:
