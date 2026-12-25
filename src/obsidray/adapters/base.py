@@ -3,10 +3,9 @@
 from collections.abc import Callable, Iterable, Iterator
 from typing import Any, Protocol
 
-from pydantic import ValidationError
-
 from obsidray.classify import Classifier
 from obsidray.models import Finding, Severity
+from obsidray.resources import InputError, reason_of
 
 SEVERITY_NAMES = {
     **{severity.value: severity for severity in Severity},
@@ -16,16 +15,30 @@ SEVERITY_NAMES = {
 LEAKED_VALUE_REMEDY = (
     "Revoke and rotate the secret, remove it from history, and load it from a secret manager."
 )
-MALFORMED = (KeyError, TypeError, AttributeError, ValueError, IndexError)
+MAX_FINDINGS = 1_000_000
+MALFORMED = (KeyError, TypeError, AttributeError, ValueError, IndexError, RecursionError)
 
 
 class Intake:
     """Handed to `parse`: builds findings and collects warnings for the report."""
 
     def __init__(self, classifier: Classifier) -> None:
-        self.build = classifier.build
+        self._classifier = classifier
+        self.built = 0
         self.warnings: list[str] = []
         self.skipped: list[str] = []
+        self.scan_dates: set[str] = set()
+
+    @property
+    def full(self) -> bool:
+        return self.built > MAX_FINDINGS
+
+    def build(self, fields: dict[str, Any], service: str = "", context: str = "") -> Finding:
+        """`Classifier.build`, stopping when all files together make too many findings."""
+        self.built += 1
+        if self.full:
+            raise InputError(f"Too much input: more than {MAX_FINDINGS:,} findings")
+        return self._classifier.build(fields, service, context)
 
     def warn(self, message: str) -> None:
         if message not in self.warnings:
@@ -59,14 +72,6 @@ class Adapter(Protocol):
     def detect(self, data: Any) -> bool: ...
 
     def parse(self, data: Any, intake: Intake) -> Iterator[Finding]: ...
-
-
-def reason_of(error: Exception) -> str:
-    """Why data could not be read, without the values pydantic would quote from it."""
-    if isinstance(error, ValidationError):
-        problems = error.errors(include_input=False)
-        return "; ".join(f"{'.'.join(map(str, p['loc']))}: {p['msg']}" for p in problems)
-    return str(error) if isinstance(error, ValueError) else f"{type(error).__name__}: {error}"
 
 
 def first_record(data: Any) -> dict[str, Any]:

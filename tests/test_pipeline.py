@@ -7,8 +7,8 @@ import pytest
 
 from obsidray.answers import load_answers, render_answers
 from obsidray.models import Answer
-from obsidray.pipeline import BuildOptions, build_report, load_data
-from obsidray.report.exports import ACTION_COLUMNS, write_exports
+from obsidray.pipeline import BuildOptions, build_report, load_data, read_file
+from obsidray.report.exports import ACTION_COLUMNS, _safe_cell, write_exports
 from obsidray.resources import InputError
 
 ROW = {"platform": "aws", "check_id": "root-mfa", "title": "Root MFA", "status": "fail"}
@@ -26,6 +26,10 @@ def write(path, content):
     return path
 
 
+def load(path):
+    return load_data(path, read_file(path))
+
+
 def build(*inputs, **options):
     return build_report(BuildOptions(inputs=inputs, **options))
 
@@ -40,37 +44,37 @@ def build(*inputs, **options):
     ],
 )
 def test_load_json_and_javascript(tmp_path, name, text):
-    assert load_data(write(tmp_path / name, text)) == {"a": 1}
+    assert load(write(tmp_path / name, text)) == {"a": 1}
 
 
 def test_load_csv_keeps_line_breaks_inside_a_cell(tmp_path):
     path = write(tmp_path / "a.csv", 'title,status\n"two\nlines\u2028here",fail\n')
-    assert load_data(path) == [{"title": "two\nlines\u2028here", "status": "fail"}]
+    assert load(path) == [{"title": "two\nlines\u2028here", "status": "fail"}]
 
 
 @pytest.mark.parametrize("text", ["", "not json", "[" * 200_000])
 def test_load_rejects_broken_files(tmp_path, text):
     with pytest.raises(InputError, match=r"^bad\.json: not valid JSON or CSV"):
-        load_data(write(tmp_path / "bad.json", text))
+        load(write(tmp_path / "bad.json", text))
 
 
 def test_load_suggests_a_new_scan_for_one_record_per_line(tmp_path):
     records = '{"Control": "1.1", "Status": "Pass"}\n{"Control": "1.2", "Status": "FAIL"}\n'
     with pytest.raises(InputError, match="Prowler 2.*scan again with a current one"):
-        load_data(write(tmp_path / "old.json", records))
+        load(write(tmp_path / "old.json", records))
 
 
 def test_load_rejects_binary_missing_and_large_files(tmp_path, monkeypatch):
     binary = tmp_path / "binary.json"
-    binary.write_bytes(b"\xff\xfe\x00")
+    binary.write_bytes(b"\x80\x00")
     with pytest.raises(InputError, match="not valid"):
-        load_data(binary)
+        load(binary)
     with pytest.raises(InputError, match=r"^gone\.json: cannot be read") as caught:
-        load_data(tmp_path / "gone.json")
+        load(tmp_path / "gone.json")
     assert str(tmp_path) not in str(caught.value)
     monkeypatch.setattr("obsidray.pipeline.MAX_INPUT_BYTES", 1)
     with pytest.raises(InputError, match="larger than"):
-        load_data(binary)
+        load(binary)
 
 
 def test_folder_reads_what_it_knows_and_warns_about_the_rest(tmp_path):
@@ -86,9 +90,10 @@ def test_folder_reads_what_it_knows_and_warns_about_the_rest(tmp_path):
         ("image.json", "trivy", 1),
         ("rows.json", "generic", 1),
     }
-    assert len(report.warnings) == 2
-    assert report.warnings[0].startswith("Skipped broken.json: ")
-    assert report.warnings[1].startswith("Skipped package.json: ")
+    assert len(report.warnings) == 3
+    assert report.warnings[0].endswith(": notes.txt")
+    assert report.warnings[1].startswith("Skipped broken.json: ")
+    assert report.warnings[2].startswith("Skipped package.json: ")
     assert tmp_path.name not in report.model_dump_json()
 
 
@@ -203,3 +208,11 @@ def test_exports_from_sample_inputs(tmp_path):
     assert {"Failing: Root MFA", 'Failing: =HYPERLINK("http://x")'} <= summaries
     cells = [cell for action in actions for cell in action.values()]
     assert not any(cell.startswith(("=", "+", "-", "@", "\t", "\r")) for cell in cells)
+
+
+@pytest.mark.parametrize(
+    ("text", "safe"),
+    [("x;=1+1", "x;'=1+1"), ('x;"=1+1"', 'x;\'"=1+1"'), ("x\t+1", "x\t'+1")],
+)
+def test_a_formula_inside_a_cell_is_neutralised(text, safe):
+    assert _safe_cell(text) == safe

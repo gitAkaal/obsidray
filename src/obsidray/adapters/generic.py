@@ -5,13 +5,14 @@ from typing import Any
 
 from obsidray.adapters.base import (
     MALFORMED,
+    SEVERITY_NAMES,
     Intake,
     clean,
     first_record,
-    reason_of,
     severity_of,
 )
 from obsidray.models import Finding
+from obsidray.resources import reason_of
 
 SCHEMA = "obsidray/v1"
 REQUIRED = ("platform", "check_id", "title", "status")
@@ -44,6 +45,11 @@ class GenericAdapter:
             number, row = numbered
             try:
                 yield intake.build(_fields(row), clean(row.get("service")))
+                if clean(row.get("severity")).lower() not in {"", *SEVERITY_NAMES}:
+                    intake.warn(
+                        "Some severities are not one of critical, high, medium, low or info. "
+                        "They count as medium."
+                    )
             except MALFORMED as error:
                 raise ValueError(f"finding {number}: {reason_of(error)}") from error
 

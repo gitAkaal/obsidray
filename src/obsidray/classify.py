@@ -6,6 +6,7 @@ from collections.abc import Iterable
 from typing import Any
 
 from obsidray.models import Area, Environment, Exposure, Finding, Platform
+from obsidray.redact import safe_text
 from obsidray.resources import CheckMapping, Overrides
 
 ID_FIELDS = ("source", "platform", "account", "region", "check_id", "resource_id", "description")
@@ -42,6 +43,10 @@ class Classifier:
         `service` is the scanner's own service name; `context` is text such as labels or
         namespaces that may name the environment.
         """
+        # `type` rather than `isinstance`: enum members are strings too, and must stay enums.
+        fields = {k: safe_text(v) if type(v) is str else v for k, v in fields.items()}
+        if tags := fields.get("control_tags"):
+            fields["control_tags"] = tuple(safe_text(str(tag)) for tag in tags)
         check_id = fields["check_id"]
         text = normalise(f"{check_id} {fields['title']}")
         area = Area(

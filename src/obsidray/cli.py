@@ -15,10 +15,14 @@ from obsidray.adapters import ADAPTERS
 from obsidray.answers import load_answers, render_answers
 from obsidray.banner import print_banner
 from obsidray.demo import write_demo
+from obsidray.engine.scoring import MAX_SCORE
 from obsidray.models import Answer, Report
 from obsidray.pipeline import BuildOptions, build_report
+from obsidray.redact import safe_text
 from obsidray.report.exports import write_exports
 from obsidray.report.html import write_html
+from obsidray.report.output import write_output
+from obsidray.report.save import check_demo_folder, compare_with_last, last_report, staged
 from obsidray.resources import InputError, load_packs
 
 EXIT_INPUT_ERROR = 1
@@ -48,9 +52,8 @@ def demo(
 ) -> None:
     """Build a report from synthetic data: every platform, no cloud account needed."""
     with _input_errors():
-        report = build_report(write_demo(out))
-        write_exports(report, out)
-        write_html(report, out)
+        check_demo_folder(out)
+        report = _save(build_report(write_demo(out)), out)
     _print_report(report, out)
 
 
@@ -71,6 +74,10 @@ def build(
     adapter: Annotated[
         str | None, typer.Option("--format", help="Read every input with this adapter.")
     ] = None,
+    checksums: Annotated[
+        Path | None,
+        typer.Option(help="SHA-256 list the inputs must match, such as from sha256sum."),
+    ] = None,
     config: Annotated[Path | None, typer.Option(help="Overrides file.")] = None,
     weights: Annotated[Path | None, typer.Option(help="Scoring weights file.")] = None,
     fail_below: Annotated[
@@ -90,11 +97,15 @@ def build(
         overrides=config,
         weights=weights,
         strict=fail_below is not None,
+        checksums=checksums,
     )
     with _input_errors():
-        report = build_report(options)
-        write_exports(report, out)
-        write_html(report, out)
+        if not org.strip():
+            raise InputError("--org needs a name.")
+        # Written this way round, it also stops `nan`.
+        if fail_below is not None and not 0 <= fail_below <= MAX_SCORE:
+            raise InputError(f"--fail-below needs a number from 0 to {MAX_SCORE}.")
+        report = _save(build_report(options), out)
     _print_report(report, out)
     score = report.overall.score
     if fail_below is not None and (score is None or score < fail_below):
@@ -107,7 +118,7 @@ def init_answers(out: AnswersOut = Path("answers.yaml"), force: Force = False) -
     """Write a blank answers file to fill in."""
     with _input_errors():
         _check_overwrite(out, force)
-        out.write_text(render_answers({}), encoding="utf-8")
+        write_output(out, render_answers({}))
     console.print(f"Wrote {out}. Fill it in, then run: obsidray build --answers {out}")
 
 
@@ -128,7 +139,7 @@ def quiz(out: AnswersOut = Path("answers.yaml"), force: Force = False) -> None:
             )
             for item in load_answers()
         }
-        out.write_text(render_answers(given), encoding="utf-8")
+        write_output(out, render_answers(given))
     console.print(f"Wrote {out}. Next: obsidray build --answers {out}")
 
 
@@ -157,8 +168,17 @@ def _input_errors() -> Iterator[None]:
         raise typer.Exit(EXIT_INPUT_ERROR) from error
 
 
+def _save(report: Report, out: Path) -> Report:
+    """Write every output file or none. Returns the report as saved."""
+    report = compare_with_last(report, last_report(out))
+    with staged(out) as folder:
+        write_exports(report, folder)
+        write_html(report, folder)
+    return report
+
+
 def _check_overwrite(path: Path, force: bool) -> None:
-    if path.exists() and not force:
+    if (path.exists() or path.is_symlink()) and not force:
         raise InputError(f"{path} already exists. Use --force to overwrite it.")
 
 
@@ -202,7 +222,7 @@ def _print_table(title: str, columns: Iterable[str], rows: Iterable[Iterable[obj
 
 def _clean(text: str) -> str:
     """Drop control characters, so scanner text cannot send commands to the terminal."""
-    return "".join(char if char.isprintable() else " " for char in text)
+    return "".join(char if char.isprintable() else " " for char in safe_text(text))
 
 
 def _number(score: float | None) -> str:

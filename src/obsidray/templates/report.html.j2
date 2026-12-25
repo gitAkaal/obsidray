@@ -76,7 +76,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-{{ script_hash }}'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ report.org }} cloud maturity report</title>
 <link rel="icon" href="{{ logo }}">
@@ -256,8 +256,8 @@
   <div class="panel">
     {% if report.inputs %}
     <div class="scroll" tabindex="0"><table>
-      <thead><tr><th>Input file</th><th>Read as</th><th class="num">Findings</th></tr></thead>
-      <tbody>{% for source in report.inputs %}<tr><td><code>{{ source.file }}</code></td><td>{{ source.adapter }}</td><td class="num">{{ "{:,}".format(source.findings) }}</td></tr>{% endfor %}</tbody>
+      <thead><tr><th>Input file</th><th>Read as</th><th class="num">Findings</th><th>SHA-256</th></tr></thead>
+      <tbody>{% for source in report.inputs %}<tr><td><code>{{ source.file }}</code></td><td>{{ source.adapter }}</td><td class="num">{{ "{:,}".format(source.findings) }}</td><td><code>{{ source.sha256 }}</code></td></tr>{% endfor %}</tbody>
     </table></div>
     {% else %}
     <p>No scanner files were read.</p>
@@ -272,8 +272,6 @@
 </main>
 <footer>{{ report.disclaimer }}</footer>
 <div id="tip" role="tooltip" hidden><strong></strong><span></span></div>
-<script>
-{% include "report.js" %}
-</script>
+<script>{{ script|safe }}</script>
 </body>
 </html>

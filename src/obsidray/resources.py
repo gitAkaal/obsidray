@@ -21,6 +21,9 @@ from obsidray.models import (
 PACKAGE = files("obsidray")
 GLOBAL_REGION = "Global"
 
+MAX_YAML_BYTES = 1024 * 1024
+MAX_YAML_DEPTH = 20
+
 
 class InputError(Exception):
     """A problem with a file or option that the user can fix."""
@@ -102,20 +105,51 @@ class Overrides(Strict):
     areas: dict[str, Area] = {}
 
 
+def reason_of(error: Exception) -> str:
+    """Why data could not be read, without the private values that pydantic would quote."""
+    if isinstance(error, ValidationError):
+        return "; ".join(
+            f"{'.'.join(map(str, problem['loc'])) or 'file'}: {problem['msg']}"
+            for problem in error.errors(include_input=False)
+        )
+    return str(error) if isinstance(error, ValueError) else f"{type(error).__name__}: {error}"
+
+
 def parse_yaml(text: str, model: Any, name: str) -> Any:
     """Parse YAML text into `model`, with an error message that names the file."""
     try:
         return TypeAdapter(model).validate_python(yaml.safe_load(text))
-    except (yaml.YAMLError, ValidationError) as error:
-        raise InputError(f"{name} is not valid: {error}") from error
+    except ValidationError as error:
+        raise InputError(f"{name} is not valid: {reason_of(error)}") from error
+    # A ValueError is a date or number that Python cannot hold, such as 2020-13-45.
+    # Neither message is shown: it can quote the private text in these files.
+    except (yaml.YAMLError, ValueError) as error:
+        raise InputError(f"{name} is not valid YAML: {type(error).__name__}") from error
 
 
 def read_user_yaml(path: Path, model: Any) -> Any:
     try:
+        if path.stat().st_size > MAX_YAML_BYTES:
+            raise InputError(f"{path.name} is larger than {MAX_YAML_BYTES // 1024} KB")
         text = path.read_text(encoding="utf-8-sig")
+        _check_yaml_shape(text, path.name)
     except (OSError, UnicodeDecodeError) as error:
         raise InputError(f"Cannot read {path}: {error}") from error
+    except yaml.YAMLError as error:
+        raise InputError(f"{path.name} is not valid YAML: {type(error).__name__}") from error
     return parse_yaml(text, model, path.name)
+
+
+def _check_yaml_shape(text: str, name: str) -> None:
+    """Refuse what makes a small file slow or huge to load, and these files never need."""
+    depth = 0
+    for event in yaml.parse(text):
+        if isinstance(event, yaml.AliasEvent):
+            raise InputError(f"{name} is not valid: YAML aliases are not allowed")
+        depth += isinstance(event, yaml.CollectionStartEvent)
+        depth -= isinstance(event, yaml.CollectionEndEvent)
+        if depth > MAX_YAML_DEPTH:
+            raise InputError(f"{name} is not valid: nested more than {MAX_YAML_DEPTH} levels")
 
 
 def read_bundled(relative: str) -> str:

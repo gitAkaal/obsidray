@@ -290,6 +290,7 @@ class InputSummary(Strict):
     file: str
     adapter: str
     findings: int
+    sha256: str
 
 
 class Totals(Strict):
@@ -315,5 +316,6 @@ class Report(Strict):
     regions: tuple[RegionView, ...]
     answers: tuple[AnsweredQuestion, ...]
     inputs: tuple[InputSummary, ...]
+    accounts: tuple[str, ...] = ()
     warnings: tuple[str, ...]
     totals: Totals

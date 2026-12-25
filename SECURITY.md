@@ -21,6 +21,21 @@ vulnerabilities:
 - a secret value from a scanner file showing up in any output
 - any network request made by the tool or by the report
 
+## What the tool does, and its limits
+
+- **Secrets:** common key, token and password formats are replaced before anything is written.
+  Unusual formats can get through, and so can a password in a sentence, without quotes or an equals
+  sign, that has no digit or is shorter than 6 characters. Check a report before you share it.
+- **Trust in the input:** a forged scanner file can claim that checks passed and raise the score.
+  Use only files from a source you trust. With `--checksums` the report stops when a scanner file
+  was changed, added or removed after the list was made. That does not prove the scanner itself was
+  honest, and it helps only when an attacker cannot change the list too. Answers are not covered.
+- **Files:** links inside an input folder are followed, and a new run replaces the earlier report in
+  the output folder. Use a separate output folder for each report you want to keep.
+- **Size:** memory grows with the input: about 600 MB for 50,000 findings. For very large accounts,
+  build one report for each account.
+- **Report:** its content security policy allows only its own script and blocks network requests.
+
 ## Handling your own data
 
 Reports, exports and answers files describe your weak points. Store and share them as

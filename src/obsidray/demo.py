@@ -1,13 +1,16 @@
 """Synthetic scanner files for `obsidray demo`, in the scanners' own formats."""
 
 import csv
+import io
 import json
 from pathlib import Path
 from typing import Any, Literal
 
 from obsidray.answers import render_answers
+from obsidray.input_checks import ANSWERS_FILE, INPUTS_FOLDER
 from obsidray.models import Answer, Severity, Strict
 from obsidray.pipeline import BuildOptions
+from obsidray.report.output import write_output
 from obsidray.resources import parse_yaml, read_bundled
 
 ORG = "Demo Org (synthetic data)"
@@ -148,7 +151,7 @@ class Catalog(Strict):
 def write_demo(out: Path) -> BuildOptions:
     """Write the demo's scanner files and answers under `out`; return how to build them."""
     catalog = parse_yaml(read_bundled(CATALOG), Catalog, CATALOG)
-    folder = out / "inputs"
+    folder = out / INPUTS_FOLDER
     folder.mkdir(parents=True, exist_ok=True)
     documents = {f"prowler-{scan.provider}": _prowler(scan) for scan in catalog.prowler} | {
         "maester": _maester(catalog.maester),
@@ -161,13 +164,15 @@ def write_demo(out: Path) -> BuildOptions:
         "kubescape": _kubescape(catalog.kubescape),
         "kube-bench": _kube_bench(catalog.kube_bench),
     }
-    inputs = [_write(folder / f"{name}.json", _json(data)) for name, data in documents.items()]
+    inputs = [
+        write_output(folder / f"{name}.json", _json(data)) for name, data in documents.items()
+    ]
     scout = f"scoutsuite_results =\n{_json(_scoutsuite(catalog.scoutsuite))}"
-    inputs.append(_write(folder / "scoutsuite.js", scout))
+    inputs.append(write_output(folder / "scoutsuite.js", scout))
     inputs += [
         _write_csv(folder / f"generic-{name}.csv", rows) for name, rows in catalog.generic.items()
     ]
-    answers = _write(out / "demo-answers.yaml", render_answers(catalog.answers))
+    answers = write_output(out / ANSWERS_FILE, render_answers(catalog.answers))
     return BuildOptions(inputs=tuple(inputs), answers=answers, org=ORG, synthetic=True)
 
 
@@ -175,18 +180,13 @@ def _json(data: Any) -> str:
     return json.dumps(data, indent=1)
 
 
-def _write(path: Path, text: str) -> Path:
-    path.write_text(text, encoding="utf-8")
-    return path
-
-
 def _write_csv(path: Path, rows: tuple[dict[str, str], ...]) -> Path:
     columns = list(dict.fromkeys(column for row in rows for column in row))
-    with path.open("w", encoding="utf-8", newline="") as file:
-        writer = csv.DictWriter(file, columns, restval="")
-        writer.writeheader()
-        writer.writerows(rows)
-    return path
+    table = io.StringIO()
+    writer = csv.DictWriter(table, columns, restval="")
+    writer.writeheader()
+    writer.writerows(rows)
+    return write_output(path, table.getvalue())
 
 
 def _prowler(scan: ProwlerScan) -> list[dict[str, Any]]:
