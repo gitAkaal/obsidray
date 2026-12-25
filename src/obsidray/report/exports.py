@@ -1,11 +1,14 @@
 """Machine-readable outputs: the whole report as JSON, and the roadmap as CSV."""
 
 import csv
+import re
 from pathlib import Path
 
 from obsidray.models import Report, RoadmapItem
 
-FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r")
+# A formula at the start of a cell, or after a character a spreadsheet may split cells on
+# (";" in many locales). The second half is a leading tab or return.
+FORMULA_START = re.compile(r"(^|[;\t\r\n])(?=[ \n\"]*[=+\-@\uff1d\uff0b\uff0d\uff20])|^(?=[\t\r])")
 ACTION_COLUMNS = (
     "Summary",
     "Description",
@@ -52,4 +55,4 @@ def _action_row(item: RoadmapItem) -> list[str]:
 
 def _safe_cell(text: str) -> str:
     """Stop spreadsheets from running scanner text as a formula."""
-    return f"'{text}" if text.startswith(FORMULA_STARTS) else text
+    return FORMULA_START.sub(r"\1'", text)

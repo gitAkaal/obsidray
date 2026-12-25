@@ -1,0 +1,115 @@
+"""Limits on hostile input, secrets kept out of outputs and safe report files."""
+
+import json
+import re
+from base64 import b64encode
+from hashlib import sha256
+
+import pytest
+
+from obsidray import pipeline
+from obsidray.pipeline import BuildOptions, build_report
+from obsidray.redact import safe_text
+from obsidray.report.exports import _safe_cell
+from obsidray.report.html import write_html
+from obsidray.resources import MAX_YAML_BYTES, InputError, load_weights
+
+ROW = {"platform": "aws", "check_id": "root-mfa", "title": "Root MFA", "status": "fail"}
+# Built here so that secret scanners do not flag this file.
+KEY_ID = "AKIA" + "ABCDEFGHIJKLMNOP"
+
+
+def write(path, data):
+    path.write_text(json.dumps(data), encoding="utf-8")
+    return path
+
+
+def build(*inputs):
+    return build_report(BuildOptions(inputs=inputs))
+
+
+def scoutsuite(**findings):
+    return {"provider_code": "aws", "services": {"iam": {"findings": findings}}}
+
+
+def rule(**changes):
+    base = {"description": "Rule", "level": "danger", "items": [], "flagged_items": 0}
+    return base | {"checked_items": 1} | changes
+
+
+def test_scoutsuite_negative_flagged_items_is_skipped(tmp_path):
+    scan = scoutsuite(good=rule(), bad=rule(flagged_items=-(10**12)))
+    report = build(write(tmp_path / "scan.json", scan))
+    assert report.totals.findings == 1
+    assert "flagged_items is negative" in report.warnings[0]
+
+
+def test_scoutsuite_checked_items_are_limited_across_rules(tmp_path, monkeypatch):
+    monkeypatch.setattr("obsidray.adapters.scoutsuite.MAX_CHECKED", 10)
+    scan = scoutsuite(**{name: rule(checked_items=6) for name in ("a", "b")})
+    report = build(write(tmp_path / "scan.json", scan))
+    assert report.totals.findings == 6
+    assert "more than 10 checked items" in report.warnings[0]
+
+
+@pytest.mark.parametrize(
+    ("limit", "value"), [("MAX_INPUT_FILES", 1), ("MAX_TOTAL_BYTES", 1), ("MAX_FINDINGS", 1)]
+)
+def test_too_much_input_is_refused(tmp_path, monkeypatch, limit, value):
+    write(tmp_path / "1.json", [ROW])
+    write(tmp_path / "2.json", [ROW | {"check_id": "key-age"}])
+    monkeypatch.setattr(pipeline, limit, value)
+    with pytest.raises(InputError, match="Too much input"):
+        build(tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("content", "message"),
+    [
+        ("a: &x [1]\nb: *x\n", "alias"),
+        ("#" * (MAX_YAML_BYTES + 1), "larger than"),
+        ("[" * 100_000, "not valid YAML"),
+    ],
+    ids=["alias", "large", "deep"],
+)
+def test_hostile_yaml_is_refused(tmp_path, content, message):
+    path = tmp_path / "weights.yaml"
+    path.write_text(content, encoding="utf-8")
+    with pytest.raises(InputError, match=message):
+        load_weights(path)
+
+
+@pytest.mark.parametrize("secret", [KEY_ID, "ghp_" + "a1" * 20, "password=" + "hunter2hunter2"])
+def test_secrets_reach_no_report(tmp_path, secret):
+    row = ROW | {"description": f"Found {secret} in user data"}
+    report = build(write(tmp_path / "scan.json", [row]))
+    write_html(report, tmp_path)
+    hidden = secret.removeprefix("password=")
+    assert hidden not in report.model_dump_json()
+    assert hidden not in (tmp_path / "report.html").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "arn:aws:secretsmanager:eu-west-1:123456789012:secret:prod/db-AbC123",
+        "Secrets Manager secret: rotation-lambda-1",
+        "Set password length to 14 or more",
+    ],
+)
+def test_resource_names_are_not_redacted(text):
+    assert safe_text(text) == text
+
+
+@pytest.mark.parametrize("text", ["a;=1+1", "a\t@x", "\n-1", "\uff1d1+1", "  +1"])
+def test_formula_is_quoted_wherever_a_cell_can_start(text):
+    assert not re.search(r"(^|[;\t\r\n])[ \n]*[=+\-@\uff1d\uff0b\uff0d\uff20]", _safe_cell(text))
+
+
+def test_html_allows_only_its_own_script(tmp_path):
+    write_html(build(write(tmp_path / "scan.json", [ROW])), tmp_path)
+    page = (tmp_path / "report.html").read_text(encoding="utf-8")
+    [script] = re.findall(r"<script>(.*?)</script>", page, re.DOTALL)
+    digest = b64encode(sha256(script.encode()).digest()).decode()
+    [policy] = re.findall(r"script-src ([^;]*);", page)
+    assert policy == f"'sha256-{digest}'"

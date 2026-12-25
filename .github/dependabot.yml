@@ -9,7 +9,7 @@ updates:
       actions:
         patterns: ["*"]
   - package-ecosystem: pip
-    directory: /
+    directories: ["/", "/.github"]  # the second holds the hashed requirements files
     schedule:
       interval: weekly
     groups:

@@ -38,11 +38,21 @@ class ScoutSuiteAdapter:
             "account": clean(data.get("account_id")),
         }
 
+        total = 0
+
         def read_service(entry: tuple[str, dict[str, Any] | None]) -> Iterator[Finding]:
             service, content = entry
 
             def read_rule(entry: tuple[str, dict[str, Any]]) -> Iterator[Finding]:
+                nonlocal total
                 rule_id, rule = entry
+                checked = rule.get("checked_items") or 0
+                size = max(checked, len(rule.get("items") or []))
+                # A rule that is too large on its own is refused by _rule_results and costs nothing.
+                if checked <= MAX_CHECKED:
+                    if total + size > MAX_CHECKED:
+                        raise ValueError(f"more than {MAX_CHECKED:,} checked items in the file")
+                    total += size
                 for fields in _rule_results(rule):
                     yield intake.build({**base, "check_id": rule_id, **fields}, service)
 
@@ -54,6 +64,8 @@ class ScoutSuiteAdapter:
 def _rule_results(rule: dict[str, Any]) -> Iterator[dict[str, Any]]:
     """One failure per flagged item, plus the unnamed resources that were checked and passed."""
     checked, flagged = rule.get("checked_items") or 0, rule.get("flagged_items") or 0
+    if flagged < 0:
+        raise ValueError("flagged_items is negative")
     if checked > MAX_CHECKED:
         raise ValueError(f"checked_items is too large (over {MAX_CHECKED:,})")
     shared = {
