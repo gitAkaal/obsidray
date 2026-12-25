@@ -5,7 +5,7 @@ id: uk_cyber
 name: UK GDPR and NIS readiness
 region: UK
 version: "UK GDPR Articles 32 and 33, NIS Regulations 2018 regulations 10 and 11"
-reviewed: "2026-12-24"
+reviewed: "2026-12-25"
 summary: Security duties and 72-hour breach and incident reports for UK organisations.
 sources:
   - {title: "UK GDPR Article 32", url: "https://www.legislation.gov.uk/eur/2016/679/article/32"}

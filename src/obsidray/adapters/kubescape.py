@@ -73,9 +73,16 @@ def _control(control: dict[str, Any], summary: dict[str, Any], intake: Intake) -
         "title": control.get("name") or summary["name"],
         "description": f"Kubescape control {check_id}.",
         "severity": _severity(control, summary, intake),
-        "status": STATUSES.get(control["status"].get("status"), Status.MANUAL),
+        "status": _status(control["status"]),
         "remediation": f"Follow the Kubescape guidance for control {check_id}.",
     }
+
+
+def _status(status: dict[str, Any]) -> Status:
+    # Kubescape also says "passed" for an accepted exception or a check that did not apply.
+    if status.get("status") == "passed" and status.get("subStatus"):
+        return Status.MANUAL
+    return STATUSES.get(status.get("status"), Status.MANUAL)
 
 
 def _severity(control: dict[str, Any], summary: dict[str, Any], intake: Intake) -> Severity:
