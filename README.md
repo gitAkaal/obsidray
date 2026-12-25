@@ -13,19 +13,22 @@ apply to us?
   Kubernetes, Microsoft 365, Google Workspace, infrastructure as code and AI workloads.
 - **Explained scores**: every roadmap item shows how its priority was worked out.
 - **Global first**: ISO 27001, SOC 2 and PCI DSS reference packs, plus packs for India
-  (CERT-In, DPDP, RBI), the EU (NIS2) and the US (HIPAA). A new region is one YAML file.
+  (CERT-In, DPDP, RBI, SEBI), the EU (NIS2, DORA), the US (HIPAA, NYDFS), the UK, Australia and
+  Singapore. A new region is one YAML file.
 - **Private**: no network calls, no account, no telemetry. The report is one HTML file that
   opens without internet.
 
 > Technical readiness guidance only — not legal advice, audit certification, or a substitute
 > for a qualified assessor.
 
-![An Obsidray report on made-up data: overall maturity 2.7 of 5, with a score for each area](docs/report.png)
+![An Obsidray report on made-up data: overall maturity 2.8 of 5, with a score for each area](docs/report.png)
 
 **Who it is for:** the person who runs the scanners in a small or mid-size team and has to
 decide what gets fixed next, or explain progress to a manager or auditor.
 
-**Early version:** totals were checked against public sample files of every scanner listed below.
+**Early version:** totals were checked against public sample files of the scanners below, except
+Microsoft Defender for Cloud, Kubescape and kube-bench. Those three readers follow the documented
+formats and were tested only on small made-up files, not on real output.
 The Prowler, Checkov and Security Hub samples are small, and the Prowler ones carry no ISO 27001 or
 SOC 2 tags.
 Compare the totals in your first report with your scanner's own, and report any difference as an
@@ -101,6 +104,9 @@ Obsidray recognises the format by itself. Use `--format` with the name to force 
 | `scoutsuite` | ScoutSuite results, JS or JSON | |
 | `checkov` | Checkov JSON | Run Checkov without `--quiet`, which leaves out passed checks and makes the score look too low. A check without a severity counts as medium |
 | `securityhub` | AWS Security Hub findings, JSON (ASFF) | Archived findings are left out. Security Hub can repeat what Prowler found, and the same problem then counts twice |
+| `defender` | Microsoft Defender for Cloud assessments, JSON: the REST list, `az security assessment list` or Azure Resource Graph | "Not applicable" results are listed but not scored. An assessment without a severity counts as medium |
+| `kubescape` | Kubescape JSON, format version 2 | Accepted exceptions and checks that did not apply are left out of the score. Kubescape can repeat what Trivy found in a cluster, and the same problem then counts twice |
+| `kube-bench` | kube-bench CIS checks, JSON | It gives no severity, so every check counts as medium |
 | `generic` | CSV or JSON in the schema below | For any other tool or a manual review |
 
 ### Generic schema
@@ -193,11 +199,17 @@ on a laptop. Time and memory grow with the size of the export.
 | `iso27001_ref` | Global | ISO 27001 reference |
 | `soc2_ref` | Global | SOC 2 reference |
 | `pci_dss` | Global | PCI DSS reference, some requirements only |
+| `australia_cyber` | Australia | Privacy Act, SOCI Act, ransomware payment reports and APRA CPS 234 |
+| `eu_dora` | EU | DORA: ICT risk management and incident reporting |
 | `eu_nis2` | EU | NIS2 Directive |
 | `india_certin` | India | CERT-In directions |
 | `india_dpdp` | India | Digital Personal Data Protection Act and Rules |
 | `india_rbi` | India | RBI technical expectations |
+| `india_sebi_cscrf` | India | SEBI cyber resilience framework (CSCRF) |
+| `singapore_cyber` | Singapore | PDPA, code of practice for critical systems (CII) and MAS notice FSM-N05 |
+| `uk_cyber` | UK | UK GDPR and NIS Regulations |
 | `us_hipaa` | US | HIPAA Security Rule and breach reporting |
+| `us_nydfs` | US | New York DFS cybersecurity rules (23 NYCRR 500) |
 
 Readiness is the share of assessed controls that are ready; a partly ready control counts as half.
 It is not a compliance result.
@@ -211,6 +223,18 @@ Please read these limits before you rely on a pack:
   may differ from the directive.
 - **HIPAA**: the rule sets no period for logs. The six years here is our assumption, taken from
   the rule for keeping documents, and the report marks it as one.
+- **SEBI**: which duties apply depends on your category in the framework. The report does not ask
+  for it.
+- **DORA**: it sets no period for keeping logs, so the pack gives none. The extra time for deadlines
+  that fall on a weekend or holiday is not shown. DORA overlaps NIS2, so the report lists the
+  clocks of both.
+- **NYDFS**: exemptions under section 500.19 are not considered, and the yearly 15 April filing has
+  no clock.
+- **UK**: digital service providers and the e-privacy rules (PECR) are not covered. The pack gives
+  no log period.
+- **Australia**: each clock applies only to the kind of organisation it names. APRA CPS 230 is not
+  covered. The pack gives no log period.
+- **Singapore**: the MAS clocks are for banks only.
 - **PCI DSS**: we did not read the standard's own PDF, and the pack covers only some requirements.
 - **ISO 27001, SOC 2 and PCI DSS**: the packs use our own wording and hold no text from the
   standards. You need the originals for an audit.

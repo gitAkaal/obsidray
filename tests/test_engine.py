@@ -243,10 +243,13 @@ def test_regional_view_sorts_deadlines_and_skips_packs_without_any():
     }
     assert views == {
         "Global": (365, []),
-        "EU": (None, [24, 72, 720]),
-        "India": (365, [6, 6, 72]),
-        "US": (2192, [1440, 1440, 1440]),
+        "Australia": (None, [12, 72, 72, 72, 336, 720]),
+        "EU": (None, [4, 24, 24, 72, 72, 720, 720]),
+        "India": (730, [6, 6, 6, 24, 24, 72]),
+        "Singapore": (365, [1, 2, 72, 336, 720]),
+        "UK": (None, [72, 72]),
+        "US": (2192, [24, 72, 720, 1440, 1440, 1440]),
     }
-    assert list(views) == ["Global", "EU", "India", "US"]
+    assert list(views) == ["Global", "Australia", "EU", "India", "Singapore", "UK", "US"]
     assert regional_views(select_packs("soc2_ref")) == ()
     assert harmonize(select_packs("soc2_ref")) is None

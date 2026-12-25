@@ -63,6 +63,9 @@ def test_region_shows_only_the_tables_it_has_rows_for(demo_page):
         "EU": (False, True, 1),
         "India": (True, True, 2),
         "US": (True, True, 2),
+        "Australia": (False, True, 1),
+        "Singapore": (True, True, 2),
+        "UK": (False, True, 1),
     }
 
 
